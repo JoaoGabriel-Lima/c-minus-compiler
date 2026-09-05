@@ -45,6 +45,18 @@ Com essas regras, nosso scanner manual terá os seguintes tokens:
 
 ### Expressões regulares para os tokens
 
+```text
+letra = [a-zA-Z]
+dígito = [0-9]
+
+reservadas = int | void
+ID = letra letra*
+NUM = dígito dígito*
+símbolos = ; | \[ | \]
+```
+
+No C-, identificadores contêm apenas letras. As palavras `int` e `void` têm prioridade sobre `ID` quando toda sequência lida corresponde a uma delas. A sequência `int` será reconhecida como palavra reservada, e não como identificador.
+
 ### AFN
 
 ### AFD
