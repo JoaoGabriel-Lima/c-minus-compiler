@@ -9,7 +9,7 @@ Universidade Federal Fluminense
 
 - João Gabriel Lima Marinho — [@JoaoGabriel-Lima](https://github.com/JoaoGabriel-Lima) — jglimamarinho@id.uff.br
 - Lucas Miranda — [@miranda-cs](https://github.com/miranda-cs) — mirandalucas@id.uff.br
-- Júlia dos Santos Spezani — [@JSpezan](https://github.com/JSpezan)
+- Júlia dos Santos Spezani — [@JSpezan](https://github.com/JSpezan) - juliaspezani@id.uff.br
 
 ## Linguagem e ferramentas
 
