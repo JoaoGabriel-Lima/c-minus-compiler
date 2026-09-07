@@ -1,0 +1,212 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage[margin=2.5cm]{geometry}
+
+\tikzset{
+  estado/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  final/.style={estado,double},
+  seta/.style={-{Stealth[length=2mm]},semithick},
+  initial text=início
+}
+
+\title{AFN do subconjunto da BNF do C-}
+\author{João Gabriel Lima Marinho, Júlia dos Santos Spezani, Lucas Miranda}
+\date{TCC00289 - COMPILADORES | 2026.2}
+
+\begin{document}
+
+\maketitle
+
+\section{Subconjunto escolhido}
+
+\begin{verbatim}
+program          -> declaration-list
+declaration-list -> declaration-list declaration | declaration
+declaration      -> var-declaration
+var-declaration  -> type-specifier ID ;
+                 | type-specifier ID [ NUM ] ;
+type-specifier   -> int | void
+\end{verbatim}
+
+Os tokens reconhecidos são \texttt{int}, \texttt{void}, \texttt{ID}, \texttt{NUM}, \texttt{;}, \texttt{[} e \texttt{]}. Espaços, tabs e quebras de linha serão ignorados pelo scanner.
+
+\section{Expressões regulares}
+
+\begin{align*}
+\textit{letra} & = [a-zA-Z] \\
+\textit{dígito} & = [0-9] \\
+\texttt{ID} & = \textit{letra}\ \textit{letra}^{*} \\
+\texttt{NUM} & = \textit{dígito}\ \textit{dígito}^{*} \\
+\texttt{PONTO\_E\_VÍRGULA} & = \texttt{;} \\
+\texttt{ABRE\_COLCHETE} & = \texttt{[} \\
+\texttt{FECHA\_COLCHETE} & = \texttt{]} \\
+\texttt{BRANCO} & = (\texttt{espaço} \mid \texttt{\textbackslash t} \mid \texttt{\textbackslash n})^{+}
+\end{align*}
+
+\section{AFNs dos tokens}
+
+\subsection{Identificadores e números}
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.35cm]
+  \node[estado,initial] (id0) {$id_0$};
+  \node[estado,right=of id0] (id1) {$id_1$};
+  \node[estado,right=of id1] (id2) {$id_2$};
+  \node[estado,right=of id2,yshift=8mm] (id3) {$id_3$};
+  \node[estado,right=of id3] (id4) {$id_4$};
+  \node[final,right=of id2,yshift=-8mm] (id5) {$id_5$};
+  \path[seta] (id0) edge node[above] {\small\texttt{[a-zA-Z]}} (id1)
+              (id1) edge node[above] {$\varepsilon$} (id2)
+              (id2) edge node[above left] {$\varepsilon$} (id3)
+              (id2) edge node[below left] {$\varepsilon$} (id5)
+              (id3) edge node[above] {\small\texttt{[a-zA-Z]}} (id4)
+              (id4) edge[bend left=45] node[above] {$\varepsilon$} (id3)
+              (id4) edge[bend left=20] node[below] {$\varepsilon$} (id5);
+  \node[below=4mm of id5] {\texttt{ID}};
+\end{tikzpicture}
+
+\vspace{6mm}
+
+\begin{tikzpicture}[node distance=1.35cm]
+  \node[estado,initial] (num0) {$num_0$};
+  \node[estado,right=of num0] (num1) {$num_1$};
+  \node[estado,right=of num1] (num2) {$num_2$};
+  \node[estado,right=of num2,yshift=8mm] (num3) {$num_3$};
+  \node[estado,right=of num3] (num4) {$num_4$};
+  \node[final,right=of num2,yshift=-8mm] (num5) {$num_5$};
+  \path[seta] (num0) edge node[above] {\texttt{[0-9]}} (num1)
+              (num1) edge node[above] {$\varepsilon$} (num2)
+              (num2) edge node[above left] {$\varepsilon$} (num3)
+              (num2) edge node[below left] {$\varepsilon$} (num5)
+              (num3) edge node[above] {\texttt{[0-9]}} (num4)
+              (num4) edge[bend left=45] node[above] {$\varepsilon$} (num3)
+              (num4) edge[bend left=20] node[below] {$\varepsilon$} (num5);
+  \node[below=4mm of num5] {\texttt{NUM}};
+\end{tikzpicture}
+\end{center}
+
+
+\subsection{Símbolos e espaços em branco}
+
+\begin{center}
+\begin{tikzpicture}[node distance=2.4cm]
+  \node[estado,initial] (s0) {$s_0$};
+  \node[final,right=of s0] (s1) {$s_1$};
+  \path[seta] (s0) edge node[above] {\texttt{;}} (s1);
+  \node[below=4mm of s1] {\texttt{PONTO\_E\_VÍRGULA}};
+\end{tikzpicture}
+
+\vspace{5mm}
+
+\begin{tikzpicture}[node distance=2.4cm]
+  \node[estado,initial] (a0) {$a_0$};
+  \node[final,right=of a0] (a1) {$a_1$};
+  \path[seta] (a0) edge node[above] {\texttt{[}} (a1);
+  \node[below=4mm of a1] {\texttt{ABRE\_COLCHETE}};
+\end{tikzpicture}
+
+\vspace{5mm}
+
+\begin{tikzpicture}[node distance=2.4cm]
+  \node[estado,initial] (f0) {$f_0$};
+  \node[final,right=of f0] (f1) {$f_1$};
+  \path[seta] (f0) edge node[above] {\texttt{]}} (f1);
+  \node[below=4mm of f1] {\texttt{FECHA\_COLCHETE}};
+\end{tikzpicture}
+
+\vspace{5mm}
+
+\begin{tikzpicture}[node distance=3cm]
+  \node[estado,initial] (b0) {$b_0$};
+  \node[final,right=of b0] (b1) {$b_1$};
+  \path[seta] (b0) edge node[above] {\texttt{BRANCO}} (b1)
+              (b1) edge[loop above] node {\texttt{BRANCO}} (b1);
+  \node[below=4mm of b1] {\texttt{BRANCO}};
+\end{tikzpicture}
+\end{center}
+
+\section{AFN do scanner}
+
+\begin{center}
+\begin{tikzpicture}
+  \node[estado,initial] (q0) at (0,0) {$q_0$};
+
+  % ID
+  \node[estado] (id0) at (2,5) {$id_0$};
+  \node[estado] (id1) at (3.5,5) {$id_1$};
+  \node[estado] (id2) at (5,5) {$id_2$};
+  \node[estado] (id3) at (6.5,5.7) {$id_3$};
+  \node[estado] (id4) at (8,5.7) {$id_4$};
+  \node[final] (id5) at (6.5,4.3) {$id_5$};
+  \node[right=3mm of id5] {\texttt{ID}};
+
+  % NUM
+  \node[estado] (num0) at (2,2.2) {$num_0$};
+  \node[estado] (num1) at (3.5,2.2) {$num_1$};
+  \node[estado] (num2) at (5,2.2) {$num_2$};
+  \node[estado] (num3) at (6.5,2.9) {$num_3$};
+  \node[estado] (num4) at (8,2.9) {$num_4$};
+  \node[final] (num5) at (6.5,1.5) {$num_5$};
+  \node[right=3mm of num5] {\texttt{NUM}};
+
+  % Símbolos
+  \node[estado] (s0) at (2,0) {$s_0$};
+  \node[final] (s1) at (4.2,0) {$s_1$};
+  \node[right=3mm of s1] {\texttt{PONTO\_E\_VÍRGULA}};
+
+  \node[estado] (a0) at (2,-1.4) {$a_0$};
+  \node[final] (a1) at (4.2,-1.4) {$a_1$};
+  \node[right=3mm of a1] {\texttt{ABRE\_COLCHETE}};
+
+  \node[estado] (f0) at (2,-2.8) {$f_0$};
+  \node[final] (f1) at (4.2,-2.8) {$f_1$};
+  \node[right=3mm of f1] {\texttt{FECHA\_COLCHETE}};
+
+  %  Sspaços em branco
+  \node[estado] (b0) at (2,-4.2) {$b_0$};
+  \node[final] (b1) at (4.2,-4.2) {$b_1$};
+  \node[right=3mm of b1] {\texttt{BRANCO} };
+
+  % União dos AFNs
+  \path[seta] (q0) edge node[above left] {$\varepsilon$} (id0)
+              (q0) edge node[above left] {$\varepsilon$} (num0)
+              (q0) edge node[above] {$\varepsilon$} (s0)
+              (q0) edge node[below left] {$\varepsilon$} (a0)
+              (q0) edge node[below left] {$\varepsilon$} (f0)
+              (q0) edge node[below left] {$\varepsilon$} (b0);
+
+  % Transições de ID
+  \path[seta] (id0) edge node[above] {\tiny\texttt{[a-zA-Z]}} (id1)
+              (id1) edge node[above] {$\varepsilon$} (id2)
+              (id2) edge node[above left] {$\varepsilon$} (id3)
+              (id2) edge node[below left] {$\varepsilon$} (id5)
+              (id3) edge node[above] {\tiny\texttt{[a-zA-Z]}} (id4)
+              (id4) edge[bend left=45] node[above] {$\varepsilon$} (id3)
+              (id4) edge[bend left=20] node[below] {$\varepsilon$} (id5);
+
+  % Transições de NUM
+  \path[seta] (num0) edge node[above] {\tiny\texttt{[0-9]}} (num1)
+              (num1) edge node[above] {$\varepsilon$} (num2)
+              (num2) edge node[above left] {$\varepsilon$} (num3)
+              (num2) edge node[below left] {$\varepsilon$} (num5)
+              (num3) edge node[above] {\tiny\texttt{[0-9]}} (num4)
+              (num4) edge[bend left=45] node[above] {$\varepsilon$} (num3)
+              (num4) edge[bend left=20] node[below] {$\varepsilon$} (num5);
+
+  % Transições dos símbolos e espaços em branco
+  \path[seta] (s0) edge node[above] {\texttt{;}} (s1)
+              (a0) edge node[above] {\texttt{[}} (a1)
+              (f0) edge node[above] {\texttt{]}} (f1)
+              (b0) edge node[above] {\texttt{BRANCO}} (b1)
+              (b1) edge[loop below] node {\texttt{BRANCO}} (b1);
+\end{tikzpicture}
+\end{center}
+
+
+\end{document}
