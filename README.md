@@ -59,6 +59,36 @@ No C-, identificadores contêm apenas letras. As palavras `int` e `void` têm pr
 
 ### AFN
 
+Depois de definir as expressões regulares, construímos os AFNs para os tokens do subconjunto escolhido. Os autômatos foram feitos primeiro no papel e depois passados para o Overleaf.
+
+O desenho no papel foi feito por Júlia Spezani. A revisão e a escrita no Overleaf foram feitas por João Marinho e Lucas Miranda.
+
+O documento completo está disponível em [AFN do scanner](scanner-manual/AFN/AFN.pdf).
+
+#### Identificadores e números
+
+As palavras `int` e `void` são reconhecidas inicialmente como `ID` e classificadas como palavras reservadas depois da leitura do lexema completo.
+
+![AFN para identificadores](scanner-manual/AFN/imagens/automato-id.png)
+
+![AFN para números](scanner-manual/AFN/imagens/automato-num.png)
+
+#### Símbolos e espaços em branco
+
+![AFN para ponto e vírgula](scanner-manual/AFN/imagens/automato-ponto-e-virgula.png)
+
+![AFN para abre colchete](scanner-manual/AFN/imagens/automato-abre-colchete.png)
+
+![AFN para fecha colchete](scanner-manual/AFN/imagens/automato-fecha-colchete.png)
+
+![AFN para espaços em branco](scanner-manual/AFN/imagens/automato-branco.png)
+
+#### AFN completo do scanner
+
+O AFN completo reúne os autômatos anteriores a partir de um novo estado inicial, usando transições `ε`.
+
+![AFN completo do scanner](scanner-manual/AFN/imagens/automato-scanner-completo.png)
+
 ### AFD
 
 ### Minimização do AFD
