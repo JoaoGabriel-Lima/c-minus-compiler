@@ -1,0 +1,294 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage[margin=2.2cm]{geometry}
+
+\tikzset{
+  estado/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  final/.style={estado,double},
+  seta/.style={-{Stealth[length=2mm]},semithick},
+  initial text=início
+}
+
+\newcommand{\vazio}{\varnothing}
+\newcommand{\branco}{\texttt{BRANCO}}
+
+\title{Conversão do AFN para AFD do scanner C-}
+\author{João Gabriel Lima Marinho, Júlia dos Santos Spezani, Lucas Miranda}
+\date{TCC00289 - COMPILADORES | 2026.2}
+
+\begin{document}
+
+\maketitle
+
+\section{AFN utilizado}
+
+As classes de caracteres usadas na conversão são:
+
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Classe & Caracteres \\
+\midrule
+$L$ & letras de \texttt{a} a \texttt{z} e de \texttt{A} a \texttt{Z} \\
+$D$ & dígitos de \texttt{0} a \texttt{9} \\
+\texttt{;} & ponto e vírgula \\
+\texttt{[} & abre colchete \\
+\texttt{]} & fecha colchete \\
+$B$ & espaço, tab ou quebra de linha \\
+$O$ & qualquer outro caractere \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Cálculo dos \texorpdfstring{$\varepsilon$}{epsilon}-fechos}
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Estado & $\varepsilon$-fecho \\
+\midrule
+$q_0$ & $\{q_0,id_0,num_0,s_0,a_0,f_0,b_0\}$ \\
+$id_0$ & $\{id_0\}$ \\
+$id_1$ & $\{id_1,id_2,id_3,id_5\}$ \\
+$id_2$ & $\{id_2,id_3,id_5\}$ \\
+$id_3$ & $\{id_3\}$ \\
+$id_4$ & $\{id_3,id_4,id_5\}$ \\
+$id_5$ & $\{id_5\}$ \\
+$num_0$ & $\{num_0\}$ \\
+$num_1$ & $\{num_1,num_2,num_3,num_5\}$ \\
+$num_2$ & $\{num_2,num_3,num_5\}$ \\
+$num_3$ & $\{num_3\}$ \\
+$num_4$ & $\{num_3,num_4,num_5\}$ \\
+$num_5$ & $\{num_5\}$ \\
+$s_0,s_1,a_0,a_1,f_0,f_1,b_0,b_1$ & cada estado tem como fecho somente ele mesmo \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Construção passo a passo}
+
+ Primeiro calculamos \textit{move} para descobrir as transições com aquela classe de caractere. Depois calculamos o $\varepsilon$-fecho do resultado. Um conjunto que ainda não apareceu recebe um novo nome; se ele já existe, apenas repetimos o nome dado antes.
+
+\subsection{Estado inicial A}
+
+O primeiro estado do AFD é o $\varepsilon$-fecho do estado inicial do AFN:
+
+\[
+A = \varepsilon\text{-fecho}(q_0)
+  = \{q_0,id_0,num_0,s_0,a_0,f_0,b_0\}.
+\]
+
+Agora analisamos todas as transições que saem de $A$.
+
+\paragraph{Com uma letra $L$:}
+\begin{align*}
+\operatorname{move}(A,L) &= \{id_1\}, \\
+\varepsilon\text{-fecho}(\{id_1\})
+  &= \{id_1,id_2,id_3,id_5\} = B \quad \text{(novo estado).}
+\end{align*}
+
+\paragraph{Com um dígito $D$:}
+\begin{align*}
+\operatorname{move}(A,D) &= \{num_1\}, \\
+\varepsilon\text{-fecho}(\{num_1\})
+  &= \{num_1,num_2,num_3,num_5\} = C \quad \text{(novo estado).}
+\end{align*}
+
+\paragraph{Com ponto e vírgula:}
+\[
+\operatorname{move}(A,\texttt{;})=\{s_1\},
+\qquad \varepsilon\text{-fecho}(\{s_1\})=\{s_1\}=D
+\quad \text{(novo estado).}
+\]
+
+\paragraph{Com abre colchete:}
+\[
+\operatorname{move}(A,\texttt{[})=\{a_1\},
+\qquad \varepsilon\text{-fecho}(\{a_1\})=\{a_1\}=E
+\quad \text{(novo estado).}
+\]
+
+\paragraph{Com fecha colchete:}
+\[
+\operatorname{move}(A,\texttt{]})=\{f_1\},
+\qquad \varepsilon\text{-fecho}(\{f_1\})=\{f_1\}=F
+\quad \text{(novo estado).}
+\]
+
+\paragraph{Com espaço em branco $B$:}
+\[
+\operatorname{move}(A,B)=\{b_1\},
+\qquad \varepsilon\text{-fecho}(\{b_1\})=\{b_1\}=G
+\quad \text{(novo estado).}
+\]
+
+\paragraph{Com outro caractere $O$:}
+\[
+\operatorname{move}(A,O)=\vazio,
+\qquad \varepsilon\text{-fecho}(\vazio)=\vazio
+\quad \text{(nenhum estado é criado).}
+\]
+
+Depois da análise de $A$, os estados que ainda precisam ser analisados são $B$, $C$, $D$, $E$, $F$ e $G$.
+
+\subsection{Análise do estado B}
+
+O estado $B=\{id_1,id_2,id_3,id_5\}$ é final porque contém $id_5$.
+
+\paragraph{Com uma letra $L$:}
+\begin{align*}
+\operatorname{move}(B,L) &= \{id_4\}, \\
+\varepsilon\text{-fecho}(\{id_4\})
+  &= \{id_3,id_4,id_5\} = H \quad \text{(novo estado).}
+\end{align*}
+
+Com $D$, \texttt{;}, \texttt{[}, \texttt{]}, $B$ ou $O$, não há transições no AFN. Em cada caso, o resultado é $\vazio$ e nenhum estado é criado.
+
+\subsection{Análise do estado C}
+
+O estado $C=\{num_1,num_2,num_3,num_5\}$ é final porque contém $num_5$.
+
+\paragraph{Com um dígito $D$:}
+\begin{align*}
+\operatorname{move}(C,D) &= \{num_4\}, \\
+\varepsilon\text{-fecho}(\{num_4\})
+  &= \{num_3,num_4,num_5\} = I \quad \text{(novo estado).}
+\end{align*}
+
+Com $L$, \texttt{;}, \texttt{[}, \texttt{]}, $B$ ou $O$, o resultado é $\vazio$ e nenhum estado é criado.
+
+\subsection{Análise dos estados D, E e F}
+
+Os estados $D=\{s_1\}$, $E=\{a_1\}$ e $F=\{f_1\}$ reconhecem, respectivamente, \texttt{;}, \texttt{[} e \texttt{]}. Eles não possuem transições de saída no AFN. Por isso, para cada uma das classes $L$, $D$, \texttt{;}, \texttt{[}, \texttt{]}, $B$ e $O$, o resultado é $\vazio$ e não criamos nenhum estado
+
+\subsection{Análise do estado G}
+
+O estado $G=\{b_1\}$ reconhece espaço em branco.
+
+\paragraph{Com espaço em branco $B$:}
+\[
+\operatorname{move}(G,B)=\{b_1\},
+\qquad \varepsilon\text{-fecho}(\{b_1\})=\{b_1\}=G
+\quad \text{(estado já existente).}
+\]
+
+Com $L$, $D$, \texttt{;}, \texttt{[}, \texttt{]} ou $O$, o resultado é $\vazio$ e nenhum estado é criado.
+
+\subsection{Análise dos estados H e I}
+
+No estado $H=\{id_3,id_4,id_5\}$, uma letra leva novamente a $H$:
+
+\begin{align*}
+\operatorname{move}(H,L) &= \{id_4\}, \\
+\varepsilon\text{-fecho}(\{id_4\})
+  &= \{id_3,id_4,id_5\}=H \quad \text{(estado já existente).}
+\end{align*}
+
+As outras classes resultam em $\vazio$. No estado $I=\{num_3,num_4,num_5\}$, um dígito leva novamente a $I$:
+
+\begin{align*}
+\operatorname{move}(I,D) &= \{num_4\}, \\
+\varepsilon\text{-fecho}(\{num_4\})
+  &= \{num_3,num_4,num_5\}=I \quad \text{(estado já existente).}
+\end{align*}
+
+As outras classes também resultam em $\vazio$. Como nenhum conjunto novo foi encontrado, a construção termina.
+
+\section{Estados encontrados}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c>{\raggedright\arraybackslash}p{8.7cm}l}
+\toprule
+AFD & Conjunto de estados do AFN & Aceitação \\
+\midrule
+$A$ & $\{q_0,id_0,num_0,s_0,a_0,f_0,b_0\}$ & -- \\
+$B$ & $\{id_1,id_2,id_3,id_5\}$ & \texttt{ID} \\
+$C$ & $\{num_1,num_2,num_3,num_5\}$ & \texttt{NUM} \\
+$D$ & $\{s_1\}$ & \texttt{PONTO\_E\_VÍRGULA} \\
+$E$ & $\{a_1\}$ & \texttt{ABRE\_COLCHETE} \\
+$F$ & $\{f_1\}$ & \texttt{FECHA\_COLCHETE} \\
+$G$ & $\{b_1\}$ & \texttt{BRANCO} \\
+$H$ & $\{id_3,id_4,id_5\}$ & \texttt{ID} \\
+$I$ & $\{num_3,num_4,num_5\}$ & \texttt{NUM} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Tabela de transições do AFD}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{c|ccccccc}
+\toprule
+Estado & $L$ & $D$ & \texttt{;} & \texttt{[} & \texttt{]} & $B$ & $O$ \\
+\midrule
+$\rightarrow A$ & $B$ & $C$ & $D$ & $E$ & $F$ & $G$ & $\vazio$ \\
+$*B$ & $H$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*C$ & $\vazio$ & $I$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*D$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*E$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*F$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*G$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $G$ & $\vazio$ \\
+$*H$ & $H$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*I$ & $\vazio$ & $I$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O símbolo $\rightarrow$ marca o estado inicial e o símbolo $*$ marca os estados de aceitação. O símbolo $\vazio$ indica que não existe transição com aquela classe de caractere
+
+\section{AFD resultante}
+
+No desenho, nós tiramos as transições com resultado $\vazio$ para facilitar a leitura
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95,transform shape]
+  \node[estado,initial] (A) at (0,0) {$A$};
+
+  \node[final] (B) at (3,3.4) {$B$};
+  \node[final] (H) at (6,3.4) {$H$};
+
+  \node[final] (C) at (3,0.6) {$C$};
+  \node[final] (I) at (6,0.6) {$I$};
+
+  \node[final] (D) at (2,-1.7) {$D$};
+  \node[final] (E) at (4.4,-1.7) {$E$};
+  \node[final] (F) at (6.8,-1.7) {$F$};
+  \node[final] (G) at (9.4,-1.7) {$G$};
+
+  \path[seta]
+    (A) edge node[above left] {$L$} (B)
+    (B) edge node[above] {$L$} (H)
+    (H) edge[loop above] node {$L$} (H)
+
+    (A) edge node[above] {$D$} (C)
+    (C) edge node[above] {$D$} (I)
+    (I) edge[loop above] node {$D$} (I)
+
+    (A) edge node[above,sloped,pos=0.60] {\texttt{;}} (D)
+    (A) edge node[above,sloped,pos=0.62] {\texttt{[}} (E)
+    (A) edge node[above,sloped,pos=0.66] {\texttt{]}} (F)
+    (A) edge node[above,sloped,pos=0.70] {$B$} (G)
+    (G) edge[loop above] node {$B$} (G);
+
+\end{tikzpicture}
+\end{center}
+
+As palavras \texttt{int} e \texttt{void} chegam aos estados de aceitação de \texttt{ID}. Depois que o lexema completo é lido, o scanner verifica se ele é uma palavra reservada.
+
+\end{document}
