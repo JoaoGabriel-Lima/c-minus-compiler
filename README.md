@@ -7,9 +7,9 @@ Universidade Federal Fluminense
 
 ## Integrantes do grupo
 
-- João Gabriel Lima Marinho — [@JoaoGabriel-Lima](https://github.com/JoaoGabriel-Lima) — jglimamarinho@id.uff.br
-- Lucas Miranda — [@miranda-cs](https://github.com/miranda-cs) — mirandalucas@id.uff.br
-- Júlia dos Santos Spezani — [@JSpezan](https://github.com/JSpezan) - juliaspezani@id.uff.br
+- João Gabriel Lima Marinho — [@JoaoGabriel-Lima](https://github.com/JoaoGabriel-Lima) — <jglimamarinho@id.uff.br>
+- Lucas Miranda — [@miranda-cs](https://github.com/miranda-cs) — <mirandalucas@id.uff.br>
+- Júlia dos Santos Spezani — [@JSpezan](https://github.com/JSpezan) - <juliaspezani@id.uff.br>
 
 ## Linguagem e ferramentas
 
@@ -25,7 +25,7 @@ A gramática utilizada está no documento [BNF Grammar for C-Minus](BNF/C-Syntax
 
 ### Subconjunto da BNF
 
-Escolhemos as regras 1 a 5, com a regra 3 restrita a declarações de variáveis:
+Escolhemos as regras 1 a 5, com a regra 3 limitada somente a declarações de variáveis, não incluindo as funções:
 
 ```text
 1. program          → declaration-list
@@ -67,7 +67,11 @@ O documento completo está disponível em [AFN do scanner](scanner-manual/AFN/AF
 
 #### Identificadores e números
 
-As palavras `int` e `void` são reconhecidas inicialmente como `ID` e classificadas como palavras reservadas depois da leitura do lexema completo.
+Durante a construção do AFN, discutimos se `int` e `void` deveriam possuir caminhos próprios no autômato. Essa alternativa aumentaria a quantidade de estados e criaria uma sobreposição com o reconhecimento de `ID`, já que palavras como `inteiro` e `voided` também começam com essas sequências, mas devem continuar sendo identificadores. Também seria necessário tratar a prioridade entre os estados finais e garantir que `inteiro` não fosse separado em `int` e `eiro`.
+
+Por isso, decidimos reconhecer primeiro toda sequência de letras como `ID`. Depois da leitura do lexema completo, o scanner verifica se ele corresponde a `int` ou `void` e o classifica como palavra reservada.
+
+Nós decidimos ir por esse caminho depois de verificar que essa abordagem também é apresentada por Kenneth C. Louden em _Compiler Construction: Principles and Practice_, na Seção 2.5.1, páginas 77 e 78. O autor reconhece as palavras reservadas pelo mesmo caminho dos identificadores e faz uma consulta em uma tabela depois da aceitação do lexema
 
 ![AFN para identificadores](scanner-manual/AFN/imagens/automato-id.png)
 
@@ -90,5 +94,59 @@ O AFN completo reúne os autômatos anteriores a partir de um novo estado inicia
 ![AFN completo do scanner](scanner-manual/AFN/imagens/automato-scanner-completo.png)
 
 ### AFD
+
+Depois do AFN, fizemos a conversão para o AFD utilizando o método dos `ε`-fechos. Os estados foram analisados na ordem em que apareceram, criando um novo estado para cada conjunto ainda não encontrado.
+
+A AFD no papel foi feito por João Marinho. A escrita no Overleaf foi feita por Lucas Miranda.
+
+O documento completo está disponível em [AFD do scanner](scanner-manual/AFD/AFD.pdf).
+
+#### Cálculo dos ε-fechos
+
+Primeiro calculamos o `ε`-fecho de cada estado do AFN.
+
+![Cálculo dos ε-fechos](scanner-manual/AFD/imagens/e-fechos.png)
+
+#### Construção dos estados
+
+A partir do estado inicial, analisamos as transições de cada classe de caractere e nomeamos os novos conjuntos encontrados.
+
+##### Análise do estado inicial
+
+![Análise do estado A](scanner-manual/AFD/imagens/analise-A.png)
+
+##### Análise do estado B
+
+![Análise do estado B](scanner-manual/AFD/imagens/analise-B.png)
+
+##### Análise do estado C
+
+![Análise do estado C](scanner-manual/AFD/imagens/analise-C.png)
+
+##### Análise do estado D, E e F
+
+![Análise dos estados D, E e F](scanner-manual/AFD/imagens/analise-D-E-F.png)
+
+##### Análise do estado G
+
+![Análise do estado G](scanner-manual/AFD/imagens/analise-G.png)
+
+##### Análise do estado H e I
+
+![Análise dos estados H e I](scanner-manual/AFD/imagens/analise-H-I.png)
+
+#### Estados e transições
+
+Depois de analisar todos os conjuntos, reunimos os estados encontrados e montamos a tabela de transições.
+
+![Estados encontrados no AFD](scanner-manual/AFD/imagens/estados-encontrados.png)
+
+![Tabela de transições do AFD](scanner-manual/AFD/imagens/tabela-transicoes.png)
+
+#### AFD completo
+
+O AFD final reúne as transições que não resultam no conjunto vazio.
+
+![AFD completo do scanner](scanner-manual/AFD/imagens/afd-final.png)
 
 ### Minimização do AFD
