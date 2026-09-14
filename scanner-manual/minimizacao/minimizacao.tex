@@ -1,0 +1,259 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage[margin=2.2cm]{geometry}
+
+\tikzset{
+  estado/.style={circle,draw,minimum size=10mm,inner sep=0pt},
+  final/.style={estado,double},
+  seta/.style={-{Stealth[length=2mm]},semithick},
+  initial text=início
+}
+
+\newcommand{\vazio}{\varnothing}
+\newcommand{\particaoAtual}{%
+  $\{\{A\},\{B,H\},\{C,I\},\{D\},\{E\},\{F\},\{G\}\}$%
+}
+
+\title{Minimização do AFD do scanner C-}
+\author{João Gabriel Lima Marinho, Júlia dos Santos Spezani, Lucas Miranda}
+\date{TCC00289 - COMPILADORES | 2026.2}
+
+\begin{document}
+
+\maketitle
+
+\section{AFD utilizado}
+
+A minimização parte do AFD obtido pela conversão dos $\varepsilon$-fechos. As classes de caracteres são as mesmas usadas anteriormente:
+
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Classe & Caracteres \\
+\midrule
+$L$ & letras de \texttt{a} a \texttt{z} e de \texttt{A} a \texttt{Z} \\
+$D$ & dígitos de \texttt{0} a \texttt{9} \\
+\texttt{;} & ponto e vírgula \\
+\texttt{[} & abre colchete \\
+\texttt{]} & fecha colchete \\
+$B_r$ & espaço, tab ou quebra de linha \\
+$O$ & qualquer outro caractere \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Usamos $B_r$ para representar a classe dos espaços em branco e evitar confusão com o estado $B$ do AFD.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{c|ccccccc|l}
+\toprule
+Estado & $L$ & $D$ & \texttt{;} & \texttt{[} & \texttt{]} & $B_r$ & $O$ & Saída \\
+\midrule
+$\rightarrow A$ & $B$ & $C$ & $D$ & $E$ & $F$ & $G$ & $\vazio$ & -- \\
+$*B$ & $H$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \texttt{ID} \\
+$*C$ & $\vazio$ & $I$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \texttt{NUM} \\
+$*D$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \texttt{PONTO\_E\_VÍRGULA} \\
+$*E$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \texttt{ABRE\_COLCHETE} \\
+$*F$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \texttt{FECHA\_COLCHETE} \\
+$*G$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $G$ & $\vazio$ & \texttt{BRANCO} \\
+$*H$ & $H$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \texttt{ID} \\
+$*I$ & $\vazio$ & $I$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \texttt{NUM} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\section{Partição inicial}
+
+Além de separar estados finais de não finais, também precisamos considerar qual token é produzido em cada estado final. Estados que produzem tokens diferentes não podem ser unidos, mesmo quando possuem as mesmas transições.
+
+Por isso, a partição inicial escrevemos diretamente com os conjuntos de estados:
+
+\[
+\mathcal{P}_0
+=\{\{A\},\{B,H\},\{C,I\},\{D\},\{E\},\{F\},\{G\}\}.
+\]
+
+Os estados $B$ e $H$ começam no mesmo conjunto porque ambos produzem \texttt{ID}. Da mesma forma, $C$ e $I$ ficam juntos porque produzem \texttt{NUM}. Os outros estados possuem saídas diferentes e começam em conjuntos separados
+
+\section{Análise das transições}
+
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{c >{\centering\arraybackslash}p{8cm} c c c}
+\toprule
+Iteração & Partição & Conjunto & Caractere & Split \\
+\midrule
+\endfirsthead
+
+\toprule
+Iteração & Partição & Conjunto & Caractere & Split \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{5}{r}{Continua na próxima página} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+0 & \particaoAtual & -- & -- & -- \\
+\midrule
+1 & \particaoAtual & $\{A\}$ & $L$ & -- \\
+2 & \particaoAtual & $\{A\}$ & $D$ & -- \\
+3 & \particaoAtual & $\{A\}$ & \texttt{;} & -- \\
+4 & \particaoAtual & $\{A\}$ & \texttt{[} & -- \\
+5 & \particaoAtual & $\{A\}$ & \texttt{]} & -- \\
+6 & \particaoAtual & $\{A\}$ & $B_r$ & -- \\
+7 & \particaoAtual & $\{A\}$ & $O$ & -- \\
+\midrule
+8 & \particaoAtual & $\{B,H\}$ & $L$ & -- \\
+9 & \particaoAtual & $\{B,H\}$ & $D$ & -- \\
+10 & \particaoAtual & $\{B,H\}$ & \texttt{;} & -- \\
+11 & \particaoAtual & $\{B,H\}$ & \texttt{[} & -- \\
+12 & \particaoAtual & $\{B,H\}$ & \texttt{]} & -- \\
+13 & \particaoAtual & $\{B,H\}$ & $B_r$ & -- \\
+14 & \particaoAtual & $\{B,H\}$ & $O$ & -- \\
+\midrule
+15 & \particaoAtual & $\{C,I\}$ & $L$ & -- \\
+16 & \particaoAtual & $\{C,I\}$ & $D$ & -- \\
+17 & \particaoAtual & $\{C,I\}$ & \texttt{;} & -- \\
+18 & \particaoAtual & $\{C,I\}$ & \texttt{[} & -- \\
+19 & \particaoAtual & $\{C,I\}$ & \texttt{]} & -- \\
+20 & \particaoAtual & $\{C,I\}$ & $B_r$ & -- \\
+21 & \particaoAtual & $\{C,I\}$ & $O$ & -- \\
+\midrule
+22 & \particaoAtual & $\{D\}$ & $L$ & -- \\
+23 & \particaoAtual & $\{D\}$ & $D$ & -- \\
+24 & \particaoAtual & $\{D\}$ & \texttt{;} & -- \\
+25 & \particaoAtual & $\{D\}$ & \texttt{[} & -- \\
+26 & \particaoAtual & $\{D\}$ & \texttt{]} & -- \\
+27 & \particaoAtual & $\{D\}$ & $B_r$ & -- \\
+28 & \particaoAtual & $\{D\}$ & $O$ & -- \\
+\midrule
+29 & \particaoAtual & $\{E\}$ & $L$ & -- \\
+30 & \particaoAtual & $\{E\}$ & $D$ & -- \\
+31 & \particaoAtual & $\{E\}$ & \texttt{;} & -- \\
+32 & \particaoAtual & $\{E\}$ & \texttt{[} & -- \\
+33 & \particaoAtual & $\{E\}$ & \texttt{]} & -- \\
+34 & \particaoAtual & $\{E\}$ & $B_r$ & -- \\
+35 & \particaoAtual & $\{E\}$ & $O$ & -- \\
+\midrule
+36 & \particaoAtual & $\{F\}$ & $L$ & -- \\
+37 & \particaoAtual & $\{F\}$ & $D$ & -- \\
+38 & \particaoAtual & $\{F\}$ & \texttt{;} & -- \\
+39 & \particaoAtual & $\{F\}$ & \texttt{[} & -- \\
+40 & \particaoAtual & $\{F\}$ & \texttt{]} & -- \\
+41 & \particaoAtual & $\{F\}$ & $B_r$ & -- \\
+42 & \particaoAtual & $\{F\}$ & $O$ & -- \\
+\midrule
+43 & \particaoAtual & $\{G\}$ & $L$ & -- \\
+44 & \particaoAtual & $\{G\}$ & $D$ & -- \\
+45 & \particaoAtual & $\{G\}$ & \texttt{;} & -- \\
+46 & \particaoAtual & $\{G\}$ & \texttt{[} & -- \\
+47 & \particaoAtual & $\{G\}$ & \texttt{]} & -- \\
+48 & \particaoAtual & $\{G\}$ & $B_r$ & -- \\
+49 & \particaoAtual & $\{G\}$ & $O$ & -- \\
+
+\end{longtable}
+\normalsize
+
+Nenhum conjunto foi dividido durante a análise. Portanto, a partição inicial já é estável e também é a partição final:
+
+\[
+\mathcal{P}_{final}
+=\{\{A\},\{B,H\},\{C,I\},\{D\},\{E\},\{F\},\{G\}\}.
+\]
+
+\section{Estados do AFD mínimo}
+
+Cada conjunto da partição final passa a representar um estado do AFD mínimo:
+
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+Estado mínimo & Estados do AFD original & Saída \\
+\midrule
+$M_0$ & $\{A\}$ & -- \\
+$M_1$ & $\{B,H\}$ & \texttt{ID} \\
+$M_2$ & $\{C,I\}$ & \texttt{NUM} \\
+$M_3$ & $\{D\}$ & \texttt{PONTO\_E\_VÍRGULA} \\
+$M_4$ & $\{E\}$ & \texttt{ABRE\_COLCHETE} \\
+$M_5$ & $\{F\}$ & \texttt{FECHA\_COLCHETE} \\
+$M_6$ & $\{G\}$ & \texttt{BRANCO} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O estado $M_0$ é inicial. Os estados $M_1$ a $M_6$ são estados de aceitação.
+
+\section{Tabela de transições do AFD mínimo}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{c|ccccccc}
+\toprule
+Estado & $L$ & $D$ & \texttt{;} & \texttt{[} & \texttt{]} & $B_r$ & $O$ \\
+\midrule
+$\rightarrow M_0$ & $M_1$ & $M_2$ & $M_3$ & $M_4$ & $M_5$ & $M_6$ & $\vazio$ \\
+$*M_1$ & $M_1$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*M_2$ & $\vazio$ & $M_2$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*M_3$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*M_4$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*M_5$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$*M_6$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $M_6$ & $\vazio$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{AFD mínimo resultante}
+
+No desenho, retiramos as transições com resultado $\vazio$ para facilitar a leitura.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.92,transform shape]
+  \node[estado,initial] (M0) at (0,0) {$M_0$};
+
+  \node[final] (M1) at (3.4,3.2) {$M_1$};
+  \node[final] (M2) at (3.4,0.8) {$M_2$};
+
+  \node[final] (M3) at (2.0,-1.8) {$M_3$};
+  \node[final] (M4) at (4.4,-1.8) {$M_4$};
+  \node[final] (M5) at (6.8,-1.8) {$M_5$};
+  \node[final] (M6) at (9.2,-1.8) {$M_6$};
+
+  \path[seta]
+    (M0) edge node[above left] {$L$} (M1)
+    (M1) edge[loop above] node {$L$} (M1)
+
+    (M0) edge node[above] {$D$} (M2)
+    (M2) edge[loop above] node {$D$} (M2)
+
+    (M0) edge node[above,sloped,pos=0.58] {\texttt{;}} (M3)
+    (M0) edge node[above,sloped,pos=0.61] {\texttt{[}} (M4)
+    (M0) edge node[above,sloped,pos=0.65] {\texttt{]}} (M5)
+    (M0) edge node[above,sloped,pos=0.69] {$B_r$} (M6)
+    (M6) edge[loop above] node {$B_r$} (M6);
+\end{tikzpicture}
+\end{center}
+
+O AFD original possuía nove estados. Depois da minimização, $B$ foi unido a $H$ e $C$ foi unido a $I$, resultando em sete estados.
+
+\end{document}

@@ -150,3 +150,47 @@ O AFD final reúne as transições que não resultam no conjunto vazio.
 ![AFD completo do scanner](scanner-manual/AFD/imagens/afd-final.png)
 
 ### Minimização do AFD
+
+Depois de construir o AFD, fizemos a minimização para unir os estados que possuem o mesmo comportamento.
+
+A minimização foi feita no papel por João Marinho. A escrita no Overleaf foi feita por Lucas Miranda e revisada por Júlia Spezani.
+
+O documento completo está disponível em [Minimização do AFD](scanner-manual/minimizacao/minimizacao.pdf).
+
+#### AFD utilizado
+
+Partimos da tabela de transições do AFD construído anteriormente.
+
+![Tabela de transições do AFD](scanner-manual/minimizacao/imagens/transicao-afd.png)
+
+#### Partição inicial
+
+Ao definir a partição inicial, observamos que separar somente o estado inicial, que não é final, dos estados finais não funcionaria para o scanner. Os estados de ponto e vírgula, abre colchete e fecha colchete possuem o mesmo comportamento nas transições, mas cada um produz um token diferente. Se eles fossem colocados no mesmo conjunto, poderiam ser unidos durante a minimização.
+
+Por isso, além de separar os estados finais do estado não final, também consideramos o token produzido por cada estado. Os estados `B` e `H` ficaram juntos porque produzem `ID`, enquanto `C` e `I` ficaram juntos porque produzem `NUM`. Os demais estados finais ficaram separados.
+
+![Partição inicial](scanner-manual/minimizacao/imagens/particao-inicial.png)
+
+#### Análise das transições
+
+Analisamos cada conjunto da partição para todas as classes de caracteres. Como os estados de cada conjunto sempre chegam aos mesmos conjuntos, não foi necessário realizar novos splits.
+
+![Primeira parte da análise das transições](scanner-manual/minimizacao/imagens/analise-transicoes-1.png)
+
+![Segunda parte da análise das transições](scanner-manual/minimizacao/imagens/analise-transicoes-2.png)
+
+#### Estados e transições do AFD minimizado
+
+Com a partição final, cada conjunto passou a representar um estado do AFD minimizado.
+
+![Estados minimizados e seus estados de origem](scanner-manual/minimizacao/imagens/estados-minimizados-mapeados.png)
+
+Depois, montamos a nova tabela de transições usando esses estados.
+
+![Tabela de transições do AFD minimizado](scanner-manual/minimizacao/imagens/tabela-transicao.png)
+
+#### AFD minimizado
+
+O AFD original possuía nove estados. Depois da minimização, `B` foi unido a `H` e `C` foi unido a `I`, resultando em sete estados.
+
+![AFD minimizado](scanner-manual/minimizacao/imagens/automato-reduzido.png)
