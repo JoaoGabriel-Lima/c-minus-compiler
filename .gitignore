@@ -1,2 +1,4 @@
 .DS_Store
 scanner-manual/scanner/scanner
+scanner-flex/scanner
+scanner-flex/lex.yy.c
