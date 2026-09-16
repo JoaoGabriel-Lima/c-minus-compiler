@@ -194,3 +194,83 @@ Depois, montamos a nova tabela de transições usando esses estados.
 O AFD original possuía nove estados. Depois da minimização, `B` foi unido a `H` e `C` foi unido a `I`, resultando em sete estados.
 
 ![AFD minimizado](scanner-manual/minimizacao/imagens/automato-reduzido.png)
+
+### Implementação do scanner manual
+
+Escrevemos o scanner manual em C no arquivo [scanner.c](scanner-manual/scanner/scanner.c). Ele recebe um arquivo `.cm`, lê um caractere de cada vez e percorre os estados do AFD mínimo.
+
+O scanner separa a entrada em tokens e mostra a linha e o lexema de cada um. Seguimos a estrutura mostrada nos slides da aula
+
+#### Estados do scanner
+
+Os estados foram representados por um `enum` em C:
+
+| Estado                  | Uso                                                 |
+| ----------------------- | --------------------------------------------------- |
+| `ESTADO_INICIAL`        | Decide a transição a partir do caractere lido       |
+| `ESTADO_ID`             | Lê uma sequência de letras                          |
+| `ESTADO_NUM`            | Lê uma sequência de dígitos                         |
+| `ESTADO_PONTO_VIRGULA`  | Reconhece `;`                                       |
+| `ESTADO_ABRE_COLCHETE`  | Reconhece `[`                                       |
+| `ESTADO_FECHA_COLCHETE` | Reconhece `]`                                       |
+| `ESTADO_BRANCO`         | Ignora espaços, tabs e quebras de linha             |
+| `ESTADO_ERRO`           | Indica um caractere que não pertence ao subconjunto |
+| `ESTADO_FIM`            | Indica que o arquivo terminou                       |
+
+Para cada token, o scanner começa em `ESTADO_INICIAL`. O próximo estado é escolhido dentro de um `switch`, de acordo com o caractere retornado por `fgetc`.
+
+#### Identificadores e palavras reservadas
+
+Quando encontra uma letra, o scanner entra em `ESTADO_ID` e continua lendo enquanto os próximos caracteres também forem letras. O primeiro caractere que não pertence ao identificador é devolvido ao arquivo com `ungetc`, para ser analisado no próximo token.
+
+Depois de formar o lexema, comparamos seu conteúdo com `int` e `void`. Se não for uma dessas palavras reservadas, o token produzido é `ID`. Assim, `int` é reconhecido como palavra reservada, mas `inteiro` continua sendo um identificador.
+
+#### Números, símbolos e espaços
+
+Ao encontrar um dígito, o scanner entra em `ESTADO_NUM` e lê toda a sequência de dígitos. Os símbolos `;`, `[` e `]` possuem estados próprios e são aceitos assim que aparecem
+
+Espaços e tabs são ignorados. A quebra de linha também é ignorada, mas aumenta o contador usado na saída. No final do arquivo, o scanner mostra o token `EOF`
+
+Se um caractere não tiver uma transição no AFD, o scanner mostra um erro com a linha em que ele apareceu. Depois disso, continua lendo o restante do arquivo. Ao final, o programa retorna `1` caso tenha encontrado algum erro e `0` caso a entrada não tenha erros léxicos
+
+#### Compilação e execução
+
+Para compilar:
+
+```bash
+make -C scanner-manual/scanner
+```
+
+Para executar com um dos arquivos de exemplo:
+
+```bash
+./scanner-manual/scanner/scanner scanner-manual/scanner/exemplos/valido.cm
+./scanner-manual/scanner/scanner scanner-manual/scanner/exemplos/invalido.cm
+```
+
+#### Teste com entrada válida
+
+O arquivo [valido.cm](scanner-manual/scanner/exemplos/valido.cm) contém três declarações reconhecidas pelo subconjunto:
+
+```c
+int contador;
+int valores[10];
+void resultado;
+```
+
+O scanner reconhece as palavras reservadas, os identificadores, o número e os símbolos. Como o arquivo possui uma quebra de linha depois da terceira declaração, o `EOF` aparece na linha 4.
+
+![Execução do scanner com a entrada válida](scanner-manual/scanner/imagens/teste-exemplo-valido.png)
+
+#### Teste com entrada inválida
+
+O arquivo [invalido.cm](scanner-manual/scanner/exemplos/invalido.cm) contém os caracteres `@` e `#`, que não fazem parte dos tokens definidos:
+
+```c
+int valor@;
+void lista[20#];
+```
+
+Os dois caracteres geram erros léxicos. O scanner continua a leitura e ainda reconhece os tokens que aparecem depois deles.
+
+![Execução do scanner com a entrada inválida](scanner-manual/scanner/imagens/teste-exemplo-invalido.png)
