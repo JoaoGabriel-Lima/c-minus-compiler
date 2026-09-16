@@ -1,0 +1,3 @@
+int contador;
+int valores[10];
+void resultado;
