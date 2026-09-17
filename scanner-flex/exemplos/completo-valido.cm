@@ -1,0 +1,22 @@
+/* Programa com os elementos da BNF */
+int soma(int a, int b)
+{
+    return a + b;
+}
+
+void main(void)
+{
+    int valores[3];
+    int i;
+
+    i = 0;
+    while (i < 3) {
+        valores[i] = soma(i, 1);
+        i = i + 1;
+    }
+
+    if (valores[2] >= 3)
+        return;
+    else
+        return;
+}

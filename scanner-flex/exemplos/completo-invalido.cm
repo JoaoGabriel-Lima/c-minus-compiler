@@ -1,0 +1,6 @@
+int main(void)
+{
+    int valor;
+    valor = 10 @ 2;
+    /* comentario nao fechado
+}
