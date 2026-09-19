@@ -8,8 +8,8 @@ Universidade Federal Fluminense
 ## Integrantes do grupo
 
 - João Gabriel Lima Marinho — [@JoaoGabriel-Lima](https://github.com/JoaoGabriel-Lima) — <jglimamarinho@id.uff.br>
-- Lucas Miranda — [@miranda-cs](https://github.com/miranda-cs) — <mirandalucas@id.uff.br>
 - Júlia dos Santos Spezani — [@JSpezan](https://github.com/JSpezan) - <juliaspezani@id.uff.br>
+- Lucas Miranda — [@miranda-cs](https://github.com/miranda-cs) — <mirandalucas@id.uff.br>
 
 ## Linguagem e ferramentas
 
@@ -274,3 +274,52 @@ void lista[20#];
 Os dois caracteres geram erros léxicos. O scanner continua a leitura e ainda reconhece os tokens que aparecem depois deles.
 
 ![Execução do scanner com a entrada inválida](scanner-manual/scanner/imagens/teste-exemplo-invalido.png)
+
+## Scanner gerado com Flex
+
+Depois do scanner manual, criamos uma segunda versão utilizando o Flex. Essa versão reconhece os tokens da BNF completa e está no arquivo [scanner.l](scanner-flex/scanner.l).
+
+O scanner reconhece:
+
+- Palavras reservadas: `else`, `if`, `int`, `return`, `void` e `while`.
+- Identificadores formados somente por letras.
+- Números formados somente por dígitos.
+- Operadores: `+`, `-`, `*`, `/`, `<`, `<=`, `>`, `>=`, `==`, `!=` e `=`.
+- Símbolos: `;`, `,`, `(`, `)`, `[`, `]`, `{` e `}`.
+
+Os espaços e comentários entre `/*` e `*/` são ignorados. As quebras de linha continuam sendo contadas dentro dos comentários. Se o arquivo terminar antes de `*/`, o scanner informa a linha em que o comentário começou.
+
+### Compilação e execução
+
+Para gerar o código com o Flex e compilar o scanner:
+
+```bash
+make -C scanner-flex
+```
+
+Para executar os exemplos completos:
+
+```bash
+./scanner-flex/scanner scanner-flex/exemplos/completo-valido.cm
+./scanner-flex/scanner scanner-flex/exemplos/completo-invalido.cm
+```
+
+### Teste com a BNF completa
+
+O arquivo [completo-valido.cm](scanner-flex/exemplos/completo-valido.cm) possui uma função, declarações, vetor, chamada de função, `while`, `if`, `else`, operações e comentários. O scanner reconhece esses elementos e termina com código `0`.
+
+![Primeira parte da execução do scanner Flex com a entrada válida](scanner-flex/imagens/teste-flex-valido-1.png)
+
+![Segunda parte da execução do scanner Flex com a entrada válida](scanner-flex/imagens/teste-flex-valido-2.png)
+
+O arquivo [completo-invalido.cm](scanner-flex/exemplos/completo-invalido.cm) possui o caractere `@` e um comentário que não foi fechado. O scanner informa os dois erros e termina com código `1`.
+
+![Execução do scanner Flex com a entrada inválida](scanner-flex/imagens/teste-flex-invalido.png)
+
+### Comparação com o scanner manual
+
+O scanner manual e o scanner do Flex produziram os mesmos tokens, lexemas, linhas e erros nos exemplos do subconjunto.
+
+### Uso de IA
+
+Utilizamos o gemini apenas para configurar corretamente os Makefiles do projeto e auxiliar no entendimento da estrutura do Flex. O grupo se reuniu remotamente para discutir a implementação do scanner manual, a construção do AFN e do AFD, a minimização do AFD e a implementação do scanner com Flex

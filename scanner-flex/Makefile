@@ -10,4 +10,4 @@ lex.yy.c: scanner.l
 clean:
 	rm -f scanner lex.yy.c
 
-.PHONY: clean test
+.PHONY: clean
