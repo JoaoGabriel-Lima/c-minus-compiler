@@ -318,7 +318,17 @@ O arquivo [completo-invalido.cm](scanner-flex/exemplos/completo-invalido.cm) pos
 
 ### Comparação com o scanner manual
 
-O scanner manual e o scanner do Flex produziram os mesmos tokens, lexemas, linhas e erros nos exemplos do subconjunto.
+Para realizar a comparação, executamos os dois scanners utilizando os mesmos exemplos do subconjunto.
+
+Nos testes com o código válido, os dois scanners produziram os mesmos tokens, lexemas e números de linha.
+
+![Comparação dos scanners com o código válido](scanner-flex/imagens/comparacao-subconjunto-valido.png)
+
+Também executamos os scanners com o exemplo inválido. Os dois identificaram os caracteres `@` e `#` nas mesmas linhas e continuaram reconhecendo os tokens restantes.
+
+![Comparação dos scanners com o código inválido](scanner-flex/imagens/comparacao-subconjunto-invalido.png)
+
+Assim, para os tokens do subconjunto escolhido, o scanner manual e o scanner gerado pelo Flex apresentaram a mesma saída.
 
 ### Uso de IA
 
