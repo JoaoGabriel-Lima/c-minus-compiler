@@ -1,0 +1,85 @@
+\section*{Item 1(b) \quad Gramática e tabela LL(1)}
+Considere a gramática de expressões matemáticas do Item 1, com soma, subtração, multiplicação, divisão, exponenciação e parênteses:
+
+\begin{gramatica}
+\[
+\begin{aligned}
+E&\to E+T\mid E-T\mid T\\
+T&\to T*F\mid T/F\mid F\\
+F&\to P\pot F\mid P\\
+P&\to (E)\mid\textbf{num}.
+\end{aligned}
+\]
+\end{gramatica}
+
+Começamos por $E$. O léxico entrega um único token $\textbf{num}$ para \texttt{3.5}, com o ponto no próprio lexema. Incluímos $/$ entre os terminais porque ele aparece na produção $T\to T/F$.
+
+\begin{enumerate}[label=\arabic*.]
+
+\item \textbf{Remova a recursão à esquerda e realize a fatoração necessária.}
+
+Nas duas primeiras alternativas de $E$ e de $T$, voltaríamos ao mesmo não terminal antes de ler qualquer token. Por isso começamos retirando a recursão à esquerda dessas produções.
+\[
+E\to E+T\mid E-T\mid T,
+\qquad
+T\to T*F\mid T/F\mid F.
+\]
+Aplicamos o procedimento
+\[
+\begin{aligned}
+A&\to A\alpha_1\mid A\alpha_2\mid\beta\\
+&\Longrightarrow\\
+A&\to\beta A'\\
+A'&\to\alpha_1A'\mid\alpha_2A'\mid\varepsilon.
+\end{aligned}
+\]
+Para $E$, temos $\alpha_1=+T$, $\alpha_2=-T$ e $\beta=T$. Daí,
+\[
+\begin{aligned}
+E&\to TE'\\
+E'&\to +TE'\mid-TE'\mid\varepsilon.
+\end{aligned}
+\]
+Para $T$, temos $\alpha_1=*F$, $\alpha_2=/F$ e $\beta=F$. Daí,
+\[
+\begin{aligned}
+T&\to FT'\\
+T'&\to *FT'\mid/FT'\mid\varepsilon.
+\end{aligned}
+\]
+Na produção
+\[
+F\to P\pot F\mid P,
+\]
+não há recursão à esquerda, mas as duas alternativas começam por $P$. Aplicamos a fatoração
+\[
+X\to\alpha\beta_1\mid\alpha\beta_2
+\quad\Longrightarrow\quad
+\begin{cases}
+X\to\alpha X',\\
+X'\to\beta_1\mid\beta_2.
+\end{cases}
+\]
+Neste caso, $\alpha=P$, $\beta_1=\pot F$ e $\beta_2=\varepsilon$. Portanto,
+\[
+\begin{aligned}
+F&\to PF'\\
+F'&\to\pot F\mid\varepsilon.
+\end{aligned}
+\]
+A produção $P\to(E)\mid\textbf{num}$ não exige transformação. A gramática resultante é
+\[
+\boxed{
+\begin{aligned}
+E&\to TE'\\
+E'&\to+TE'\mid-TE'\mid\varepsilon\\
+T&\to FT'\\
+T'&\to*FT'\mid/FT'\mid\varepsilon\\
+F&\to PF'\\
+F'&\to\pot F\mid\varepsilon\\
+P&\to(E)\mid\textbf{num}.
+\end{aligned}
+}
+\]
+
+\end{enumerate}

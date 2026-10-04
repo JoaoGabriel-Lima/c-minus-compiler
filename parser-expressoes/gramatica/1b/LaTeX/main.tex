@@ -1,0 +1,86 @@
+\documentclass[12pt,a4paper]{article}
+
+% -------------------------------------------------
+% Configurações básicas
+% -------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{newtxtext,newtxmath}
+
+% Listas e tabelas
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+
+% Matemática
+\usepackage{mathtools}
+
+% Página
+\usepackage[
+    top=2.6cm,
+    bottom=2.6cm,
+    left=3cm,
+    right=2.5cm
+]{geometry}
+
+% -------------------------------------------------
+% TikZ
+% -------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{
+    automata,
+    positioning,
+    arrows.meta,
+    shapes.geometric
+}
+
+% -------------------------------------------------
+% Cabeçalho
+% -------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyhead[L]{\small Compiladores}
+\fancyhead[R]{\small Análise Sintática}
+\fancyfoot[C]{\small\thepage}
+
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+% -------------------------------------------------
+% Formatação geral
+% -------------------------------------------------
+\setlength{\parindent}{0pt}
+
+\newcommand{\aspas}{\texttt{\char34}}
+
+% -------------------------------------------------
+% Ambiente para gramáticas
+% -------------------------------------------------
+\newenvironment{gramatica}
+{%
+    \par\smallskip
+    \begin{center}
+    \begin{minipage}{0.90\textwidth}
+}
+{%
+    \end{minipage}
+    \end{center}
+    \par\smallskip
+}
+
+\newcommand{\pot}{\mathbin{\text{\ttfamily\char94}}}
+
+% -------------------------------------------------
+% Documento
+% -------------------------------------------------
+\begin{document}
+
+\input{item-1b}
+
+\end{document}
