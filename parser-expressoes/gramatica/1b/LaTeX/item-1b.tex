@@ -82,4 +82,89 @@ P&\to(E)\mid\textbf{num}.
 }
 \]
 
+\item \textbf{Construa os conjuntos Primeiro e Sequência.}
+
+\paragraph{Primeiro.} Começamos pelas produções que possuem terminais no início e propagamos os conjuntos para os demais não terminais. As produções vazias acrescentam $\varepsilon$.
+
+\begin{center}
+\small
+\begin{tabular}{c l l}
+\toprule
+Etapa & Produção analisada & Conjunto obtido\\
+\midrule
+1 & $P\to(E)\mid\textbf{num}$ & $\operatorname{Primeiro}(P)=\{(,\textbf{num}\}$\\[3pt]
+2 & $F'\to\pot F\mid\varepsilon$ & $\operatorname{Primeiro}(F')=\{\pot,\varepsilon\}$\\[3pt]
+3 & $F\to PF'$ & $\operatorname{Primeiro}(F)=\{(,\textbf{num}\}$\\[3pt]
+4 & $T'\to*FT'\mid/FT'\mid\varepsilon$ & $\operatorname{Primeiro}(T')=\{*,/,\varepsilon\}$\\[3pt]
+5 & $T\to FT'$ & $\operatorname{Primeiro}(T)=\{(,\textbf{num}\}$\\[3pt]
+6 & $E'\to+TE'\mid-TE'\mid\varepsilon$ & $\operatorname{Primeiro}(E')=\{+,-,\varepsilon\}$\\[3pt]
+7 & $E\to TE'$ & $\operatorname{Primeiro}(E)=\{(,\textbf{num}\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Nas produções $F\to PF'$, $T\to FT'$ e $E\to TE'$, o primeiro símbolo não gera $\varepsilon$. Por isso, copiamos o Primeiro desse símbolo, sem acrescentar $\varepsilon$.
+
+\paragraph{Sequência.} Inicialmente, os conjuntos estão vazios. Como $E$ é o símbolo inicial,
+\[
+\operatorname{Sequencia}(E)=\{\$\}.
+\]
+Na produção
+\[
+P\to(E),
+\]
+$E$ é seguido pelo terminal $)$. Assim,
+\[
+\operatorname{Sequencia}(E)=\{),\$\}.
+\]
+Na produção $E\to TE'$, temos $E'$ no final. Portanto,
+\[
+\operatorname{Sequencia}(E')=\operatorname{Sequencia}(E)=\{),\$\}.
+\]
+Ainda em $E\to TE'$, o Primeiro de $E'$ sem $\varepsilon$ é $\{+,-\}$; como $E'$ também pode gerar $\varepsilon$, $T$ recebe a Sequência de $E$. Logo,
+\[
+\operatorname{Sequencia}(T)
+=\{+,-\}\cup\{),\$\}
+=\{+,-,),\$\}.
+\]
+Em $T\to FT'$, o símbolo $T'$ está no final e recebe a Sequência de $T$:
+\[
+\operatorname{Sequencia}(T')=\{+,-,),\$\}.
+\]
+Como $\operatorname{Primeiro}(T')\setminus\{\varepsilon\}=\{*,/\}$ e $T'$ pode gerar $\varepsilon$, também temos
+\[
+\operatorname{Sequencia}(F)
+=\{*,/\}\cup\operatorname{Sequencia}(T)
+=\{*,/,+,-,),\$\}.
+\]
+Na produção $F\to PF'$, $F'$ aparece no final, recebendo a Sequência de $F$:
+\[
+\operatorname{Sequencia}(F')=\{*,/,+,-,),\$\}.
+\]
+Por fim, como $\operatorname{Primeiro}(F')\setminus\{\varepsilon\}=\{\pot\}$ e $F'$ pode gerar $\varepsilon$,
+\[
+\operatorname{Sequencia}(P)
+=\{\pot\}\cup\operatorname{Sequencia}(F)
+=\{\pot,*,/,+,-,),\$\}.
+\]
+As produções recursivas $E'\to\pm TE'$, $T'\to*FT'\mid/FT'$ e $F'\to\pot F$ apenas propagam os conjuntos já obtidos, sem acrescentar outros terminais.
+
+A tabela final fica:
+\begin{center}
+\small
+\begin{tabular}{c l l}
+\toprule
+Não terminal & Primeiro & Sequência\\
+\midrule
+$E$ & $\{(,\textbf{num}\}$ & $\{),\$\}$\\
+$E'$ & $\{+,-,\varepsilon\}$ & $\{),\$\}$\\
+$T$ & $\{(,\textbf{num}\}$ & $\{+,-,),\$\}$\\
+$T'$ & $\{*,/,\varepsilon\}$ & $\{+,-,),\$\}$\\
+$F$ & $\{(,\textbf{num}\}$ & $\{*,/,+,-,),\$\}$\\
+$F'$ & $\{\pot,\varepsilon\}$ & $\{*,/,+,-,),\$\}$\\
+$P$ & $\{(,\textbf{num}\}$ & $\{\pot,*,/,+,-,),\$\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \end{enumerate}
