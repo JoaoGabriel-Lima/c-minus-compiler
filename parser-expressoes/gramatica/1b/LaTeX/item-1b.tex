@@ -167,4 +167,82 @@ $P$ & $\{(,\textbf{num}\}$ & $\{\pot,*,/,+,-,),\$\}$\\
 \end{tabular}
 \end{center}
 
+\item \textbf{Construa a tabela LL(1), verifique conflitos e inclua os erros.}
+
+Numeramos as produções:
+\[
+\begin{array}{r@{\quad}l@{\qquad}r@{\quad}l}
+(1)&E\to TE' &(2)&E'\to +TE'\\
+(3)&E'\to -TE' &(4)&E'\to\varepsilon\\
+(5)&T\to FT' &(6)&T'\to *FT'\\
+(7)&T'\to /FT' &(8)&T'\to\varepsilon\\
+(9)&F\to PF' &(10)&F'\to\pot F\\
+(11)&F'\to\varepsilon &(12)&P\to(E)\\
+(13)&P\to\textbf{num} &&
+\end{array}
+\]
+Para cada produção $A\to\alpha$, colocamos seu número em $M[A,a]$ para todo $a\in\operatorname{Primeiro}(\alpha)\setminus\{\varepsilon\}$. Se $\alpha$ gera $\varepsilon$, utilizamos $\operatorname{Sequencia}(A)$.
+
+Para $E\to TE'$ e $T\to FT'$, temos
+\[
+\begin{aligned}
+M[E,(]&=M[E,\textbf{num}]=1,\\
+M[T,(]&=M[T,\textbf{num}]=5.
+\end{aligned}
+\]
+Para $E'$, as alternativas de soma e subtração utilizam $+$ e $-$, enquanto a produção vazia utiliza $\operatorname{Sequencia}(E')=\{),\$\}$:
+\[
+\begin{aligned}
+M[E',+]&=2, & M[E',-]&=3,\\
+M[E',)]&=4, & M[E',\$]&=4.
+\end{aligned}
+\]
+Para $T'$, multiplicação e divisão utilizam $*$ e $/$, enquanto a produção vazia utiliza $\operatorname{Sequencia}(T')=\{+,-,),\$\}$:
+\[
+\begin{aligned}
+M[T',*]&=6, & M[T',/]&=7,\\
+M[T',+]&=8, & M[T',-]&=8,\\
+M[T',)]&=8, & M[T',\$]&=8.
+\end{aligned}
+\]
+Para $F\to PF'$ e para as alternativas de $F'$, temos
+\[
+\begin{aligned}
+M[F,(]&=M[F,\textbf{num}]=9,\\
+M[F',\pot]&=10,\\
+M[F',*]&=M[F',/]=11,\\
+M[F',+]&=M[F',-]=11,\\
+M[F',)]&=M[F',\$]=11.
+\end{aligned}
+\]
+Por fim, $P\to(E)\mid\textbf{num}$ fornece
+\[
+M[P,(]=12,\qquad M[P,\textbf{num}]=13.
+\]
+A tabela preditiva fica:
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c|ccccccccc}
+\toprule
+$M$ & $\textbf{num}$ & $($ & $)$ & $+$ & $-$ & $*$ & $/$ & $\pot$ & $\$$\\
+\midrule
+$E$  & 1  & 1  & erro & erro & erro & erro & erro & erro & erro\\
+$E'$ & erro & erro & 4 & 2 & 3 & erro & erro & erro & 4\\
+$T$  & 5  & 5  & erro & erro & erro & erro & erro & erro & erro\\
+$T'$ & erro & erro & 8 & 8 & 8 & 6 & 7 & erro & 8\\
+$F$  & 9  & 9  & erro & erro & erro & erro & erro & erro & erro\\
+$F'$ & erro & erro & 11 & 11 & 11 & 11 & 11 & 10 & 11\\
+$P$  & 13 & 12 & erro & erro & erro & erro & erro & erro & erro\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Como nenhuma célula da tabela contém mais de uma produção, não há conflitos. Portanto, a gramática transformada é LL(1).
+
+No nosso teste com \texttt{2.0 + * 3.0}, depois de consumir o $+$ temos $T$ no topo da pilha. O próximo token é $*$, então consultamos $M[T,*]$ e encontramos \textit{erro}. Nessa linha da tabela, a regra 5 aparece nas colunas $\textbf{num}$ e $($, que são os dois tokens que o programa mostra como esperados.
+
+Em \texttt{(2.0 + 3.0}, a análise chega ao fim da entrada com $)$ no topo da pilha. Nesse caso, o programa compara o terminal esperado com o recebido e aponta o parêntese que faltou. Já em \texttt{2..3}, o próprio léxico aponta o primeiro ponto, pois o caractere seguinte também é um ponto.
+
 \end{enumerate}
