@@ -1,4 +1,18 @@
+
 .DS_Store
 scanner-manual/scanner/scanner
 scanner-flex/scanner
 scanner-flex/lex.yy.c
+
+# Analisador sintatico de expressoes (Item 1)
+parser-expressoes/analisador
+parser-expressoes/analisador.exe
+parser-expressoes/src/*.o
+
+# Arquivos auxiliares do LaTeX
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
