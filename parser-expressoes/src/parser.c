@@ -5,7 +5,7 @@
 #include <string.h>
 
 /* Terminais: TOK_NUM ... TOK_END (lexer.h).
-   Nao terminais: NT_E ... NT_P. A tabela replica tabela-ll1.json. */
+   Nao terminais: NT_E ... NT_P. A tabela LL(1) esta implementada diretamente abaixo. */
 enum { NT_E = TOK_COUNT, NT_E1, NT_T, NT_T1, NT_F, NT_F1, NT_P };
 enum { NONTERMINAL_COUNT = 7, MAX_RHS = 3 };
 
@@ -62,6 +62,11 @@ typedef struct {
     size_t count;
     size_t capacity;
 } Stack;
+
+typedef struct TreePrefix {
+    const struct TreePrefix *parent;
+    int last;
+} TreePrefix;
 
 static const char *name_of(int symbol) {
     if (symbol == -1) return "eps";
@@ -120,15 +125,21 @@ static void print_step(size_t step, const Stack *stack, const TokenList *tokens,
     printf(" | %s\n", action);
 }
 
-static void print_tree(const Node *node, const char *prefix, int last) {
+static void print_tree_prefix(const TreePrefix *prefix) {
+    if (!prefix) return;
+    print_tree_prefix(prefix->parent);
+    fputs(prefix->last ? "    " : "|   ", stdout);
+}
+
+static void print_tree(const Node *node, const TreePrefix *prefix, int last) {
     if (!node) return;
-    printf("%s%s%s", prefix, last ? "`-- " : "|-- ", name_of(node->symbol));
+    print_tree_prefix(prefix);
+    printf("%s%s", last ? "`-- " : "|-- ", name_of(node->symbol));
     if (node->lexeme) printf(" [%s]", node->lexeme);
     putchar('\n');
-    char next[512];
-    snprintf(next, sizeof(next), "%s%s", prefix, last ? "    " : "|   ");
+    TreePrefix next = {prefix, last};
     for (int i = 0; i < node->count; ++i)
-        print_tree(node->children[i], next, i == node->count - 1);
+        print_tree(node->children[i], &next, i == node->count - 1);
 }
 
 static void report_expected(int nonterminal, const Token *got) {
@@ -162,58 +173,69 @@ int parse(const TokenList *tokens, int show_steps) {
     }
 
     while (stack.count) {
-        Entry top = stack.items[stack.count - 1];
-        const Token *lookahead = &tokens->items[index];
+        Entry topo = stack.items[stack.count - 1];
+        const Token *proximo_token = &tokens->items[index];
         char action[128];
-        if (top.symbol < TOK_COUNT) {
-            if (top.symbol != (int)lookahead->type) {
+
+        if (topo.symbol < TOK_COUNT) {
+            if (topo.symbol != (int)proximo_token->type) {
                 if (show_steps) print_step(step, &stack, tokens, index, "erro: terminal diferente");
                 printf("Erro sintatico na linha %zu, coluna %zu: recebido '%s'; esperado '%s'.\n",
-                       lookahead->line, lookahead->column, lookahead->lexeme,
-                       name_of(top.symbol));
-                goto cleanup;
+                       proximo_token->line, proximo_token->column, proximo_token->lexeme,
+                       name_of(topo.symbol));
+                break;
             }
-            if (top.symbol == TOK_END) {
+            if (topo.symbol == TOK_END) {
                 if (show_steps) print_step(step, &stack, tokens, index, "aceita");
                 ok = 1;
                 break;
             }
-            if (top.node) {
-                top.node->lexeme = duplicate_string(lookahead->lexeme);
-                if (!top.node->lexeme) { fputs("Erro de memoria.\n", stderr); goto cleanup; }
+            if (topo.node) {
+                topo.node->lexeme = duplicate_string(proximo_token->lexeme);
+                if (!topo.node->lexeme) {
+                    fputs("Erro de memoria.\n", stderr);
+                    goto cleanup;
+                }
             }
-            snprintf(action, sizeof(action), "match %s", name_of(top.symbol));
+            snprintf(action, sizeof(action), "match %s", name_of(topo.symbol));
             if (show_steps) print_step(step, &stack, tokens, index, action);
             --stack.count;
             ++index;
         } else {
-            int id = table[top.symbol - NT_E][lookahead->type];
-            if (id == 0) {
+            int numero_regra = table[topo.symbol - NT_E][proximo_token->type];
+            if (numero_regra == 0) {
                 if (show_steps) print_step(step, &stack, tokens, index, "erro: celula vazia");
-                report_expected(top.symbol, lookahead);
-                goto cleanup;
+                report_expected(topo.symbol, proximo_token);
+                break;
             }
-            snprintf(action, sizeof(action), "regra %d", id);
+            snprintf(action, sizeof(action), "regra %d", numero_regra);
             if (show_steps) print_step(step, &stack, tokens, index, action);
             --stack.count;
-            const Production *prod = &rules[id];
-            if (prod->lhs != top.symbol) {
+            const Production *prod = &rules[numero_regra];
+            if (prod->lhs != topo.symbol) {
                 fputs("Erro interno: tabela e producoes inconsistentes.\n", stderr);
                 goto cleanup;
             }
             if (prod->len == 0) {
                 Node *epsilon = new_node(-1);
-                if (!epsilon) { fputs("Erro de memoria.\n", stderr); goto cleanup; }
-                top.node->children[0] = epsilon;
-                top.node->count = 1;
+                if (!epsilon) {
+                    fputs("Erro de memoria.\n", stderr);
+                    goto cleanup;
+                }
+                topo.node->children[0] = epsilon;
+                topo.node->count = 1;
             } else {
                 for (int j = 0; j < prod->len; ++j) {
                     Node *child = new_node(prod->rhs[j]);
-                    if (!child) { fputs("Erro de memoria.\n", stderr); goto cleanup; }
-                    top.node->children[top.node->count++] = child;
+                    if (!child) {
+                        fputs("Erro de memoria.\n", stderr);
+                        goto cleanup;
+                    }
+                    topo.node->children[topo.node->count++] = child;
                 }
+                /* Empilhamos ao contrário para ler a produção da esquerda para a direita. */
                 for (int j = prod->len - 1; j >= 0; --j)
-                    if (!push(&stack, prod->rhs[j], top.node->children[j])) {
+                    if (!push(&stack, prod->rhs[j], topo.node->children[j])) {
                         fputs("Erro de memoria na pilha.\n", stderr);
                         goto cleanup;
                     }
@@ -228,7 +250,7 @@ int parse(const TokenList *tokens, int show_steps) {
         /* Exibimos a raiz separadamente para evitar recuo artificial. */
         puts("E");
         for (int i = 0; i < root->count; ++i)
-            print_tree(root->children[i], "", i == root->count - 1);
+            print_tree(root->children[i], NULL, i == root->count - 1);
     } else {
         puts("Resultado: EXPRESSAO INVALIDA.");
     }
