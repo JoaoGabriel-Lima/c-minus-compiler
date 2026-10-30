@@ -41,14 +41,19 @@ void free_tokens(TokenList *tokens) {
     *tokens = (TokenList){0};
 }
 
-int tokenize(const char *source, TokenList *tokens, char *error, size_t error_size) {
+int tokenize(const char *source, size_t source_length, TokenList *tokens,
+             char *error, size_t error_size) {
     size_t i = 0, line = 1, column = 1;
     *tokens = (TokenList){0};
-    while (source[i] != '\0') {
+    while (i < source_length) {
         unsigned char ch = (unsigned char)source[i];
         if (isspace(ch)) {
-            if (ch == '\n') { ++line; column = 1; }
-            else ++column;
+            if (ch == '\n') {
+                ++line;
+                column = 1;
+            } else {
+                ++column;
+            }
             ++i;
             continue;
         }
@@ -56,11 +61,16 @@ int tokenize(const char *source, TokenList *tokens, char *error, size_t error_si
         size_t start = i, start_column = column;
         TokenType type;
         if (isdigit(ch)) {
-            while (isdigit((unsigned char)source[i])) { ++i; ++column; }
             /* num = digitos+ ('.' digitos+)? */
-            if (source[i] == '.' && isdigit((unsigned char)source[i + 1])) {
-                ++i; ++column;
-                while (isdigit((unsigned char)source[i])) { ++i; ++column; }
+            while (i < source_length && isdigit((unsigned char)source[i])) {
+                ++i;
+            }
+            if (i + 1 < source_length && source[i] == '.' &&
+                isdigit((unsigned char)source[i + 1])) {
+                ++i;
+                while (i < source_length && isdigit((unsigned char)source[i])) {
+                    ++i;
+                }
             }
             type = TOK_NUM;
         } else {
@@ -84,8 +94,9 @@ int tokenize(const char *source, TokenList *tokens, char *error, size_t error_si
                     free_tokens(tokens);
                     return 0;
             }
-            ++i; ++column;
+            ++i;
         }
+        column += i - start;
         if (!append_token(tokens, type, source + start, i - start, line, start_column)) {
             snprintf(error, error_size, "Erro de memoria durante a analise lexica.");
             free_tokens(tokens);

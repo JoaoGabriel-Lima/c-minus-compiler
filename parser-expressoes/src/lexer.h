@@ -22,7 +22,8 @@ typedef struct {
 } TokenList;
 
 /* Retorna 1 no sucesso e 0 em erro (a mensagem fica em error). */
-int tokenize(const char *source, TokenList *tokens, char *error, size_t error_size);
+int tokenize(const char *source, size_t source_length, TokenList *tokens,
+             char *error, size_t error_size);
 void free_tokens(TokenList *tokens);
 const char *token_name(TokenType type);
 void print_tokens(const TokenList *tokens);

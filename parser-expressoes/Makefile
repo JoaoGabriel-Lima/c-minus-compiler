@@ -11,6 +11,9 @@ analisador: $(OBJ)
 src/%.o: src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(OBJ): src/lexer.h
+src/main.o src/parser.o: src/parser.h
+
 clean:
 	rm -f analisador analisador.exe $(OBJ)
 

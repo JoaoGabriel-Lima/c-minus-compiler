@@ -5,13 +5,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *read_input(FILE *stream) {
+static char *read_input(FILE *stream, size_t *source_length) {
     size_t length = 0, capacity = 1024;
     char *text = malloc(capacity);
     if (!text) return NULL;
     int ch;
     while ((ch = fgetc(stream)) != EOF) {
-        if (length + 1 >= capacity) {
+        if (length == capacity) {
             size_t next = capacity * 2;
             char *memory = realloc(text, next);
             if (!memory) { free(text); return NULL; }
@@ -21,7 +21,7 @@ static char *read_input(FILE *stream) {
         text[length++] = (char)ch;
     }
     if (ferror(stream)) { free(text); return NULL; }
-    text[length] = '\0';
+    *source_length = length;
     return text;
 }
 
@@ -48,13 +48,14 @@ int main(int argc, char **argv) {
 
     FILE *stream = strcmp(path, "-") == 0 ? stdin : fopen(path, "rb");
     if (!stream) { perror(path); return 2; }
-    char *source = read_input(stream);
+    size_t source_length;
+    char *source = read_input(stream, &source_length);
     if (stream != stdin) fclose(stream);
     if (!source) { fputs("Erro ao ler o arquivo.\n", stderr); return 2; }
 
     char error[256] = {0};
     TokenList tokens;
-    if (!tokenize(source, &tokens, error, sizeof(error))) {
+    if (!tokenize(source, source_length, &tokens, error, sizeof(error))) {
         printf("%s\nResultado: EXPRESSAO INVALIDA.\n", error);
         free(source);
         return 1;
