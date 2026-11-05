@@ -1,0 +1,134 @@
+=== ANALISE LEXICA (item 1a) ===
+Linha:coluna  Token     Lexema
+    1:1      num       2
+    1:3      ^         ^
+    1:5      num       3
+    1:7      ^         ^
+    1:9      num       2
+    1:11     /         /
+    1:13     num       4.5
+    1:17     -         -
+    1:19     (         (
+    1:20     num       7.0
+    1:24     +         +
+    1:26     num       1
+    1:27     )         )
+    2:1      $         $
+
+=== ANALISE SINTATICA LL(1) (item 1c) ===
+Pilha apresentada da base ao topo; entrada em tipos de token.
+N | Pilha | Entrada | Acao
+  1 | $ E | num ^ num ^ num / num - ( num + num ) $ | regra 1
+  2 | $ E' T | num ^ num ^ num / num - ( num + num ) $ | regra 5
+  3 | $ E' T' F | num ^ num ^ num / num - ( num + num ) $ | regra 9
+  4 | $ E' T' F' P | num ^ num ^ num / num - ( num + num ) $ | regra 13
+  5 | $ E' T' F' num | num ^ num ^ num / num - ( num + num ) $ | match num
+  6 | $ E' T' F' | ^ num ^ num / num - ( num + num ) $ | regra 10
+  7 | $ E' T' F ^ | ^ num ^ num / num - ( num + num ) $ | match ^
+  8 | $ E' T' F | num ^ num / num - ( num + num ) $ | regra 9
+  9 | $ E' T' F' P | num ^ num / num - ( num + num ) $ | regra 13
+ 10 | $ E' T' F' num | num ^ num / num - ( num + num ) $ | match num
+ 11 | $ E' T' F' | ^ num / num - ( num + num ) $ | regra 10
+ 12 | $ E' T' F ^ | ^ num / num - ( num + num ) $ | match ^
+ 13 | $ E' T' F | num / num - ( num + num ) $ | regra 9
+ 14 | $ E' T' F' P | num / num - ( num + num ) $ | regra 13
+ 15 | $ E' T' F' num | num / num - ( num + num ) $ | match num
+ 16 | $ E' T' F' | / num - ( num + num ) $ | regra 11
+ 17 | $ E' T' | / num - ( num + num ) $ | regra 7
+ 18 | $ E' T' F / | / num - ( num + num ) $ | match /
+ 19 | $ E' T' F | num - ( num + num ) $ | regra 9
+ 20 | $ E' T' F' P | num - ( num + num ) $ | regra 13
+ 21 | $ E' T' F' num | num - ( num + num ) $ | match num
+ 22 | $ E' T' F' | - ( num + num ) $ | regra 11
+ 23 | $ E' T' | - ( num + num ) $ | regra 8
+ 24 | $ E' | - ( num + num ) $ | regra 3
+ 25 | $ E' T - | - ( num + num ) $ | match -
+ 26 | $ E' T | ( num + num ) $ | regra 5
+ 27 | $ E' T' F | ( num + num ) $ | regra 9
+ 28 | $ E' T' F' P | ( num + num ) $ | regra 12
+ 29 | $ E' T' F' ) E ( | ( num + num ) $ | match (
+ 30 | $ E' T' F' ) E | num + num ) $ | regra 1
+ 31 | $ E' T' F' ) E' T | num + num ) $ | regra 5
+ 32 | $ E' T' F' ) E' T' F | num + num ) $ | regra 9
+ 33 | $ E' T' F' ) E' T' F' P | num + num ) $ | regra 13
+ 34 | $ E' T' F' ) E' T' F' num | num + num ) $ | match num
+ 35 | $ E' T' F' ) E' T' F' | + num ) $ | regra 11
+ 36 | $ E' T' F' ) E' T' | + num ) $ | regra 8
+ 37 | $ E' T' F' ) E' | + num ) $ | regra 2
+ 38 | $ E' T' F' ) E' T + | + num ) $ | match +
+ 39 | $ E' T' F' ) E' T | num ) $ | regra 5
+ 40 | $ E' T' F' ) E' T' F | num ) $ | regra 9
+ 41 | $ E' T' F' ) E' T' F' P | num ) $ | regra 13
+ 42 | $ E' T' F' ) E' T' F' num | num ) $ | match num
+ 43 | $ E' T' F' ) E' T' F' | ) $ | regra 11
+ 44 | $ E' T' F' ) E' T' | ) $ | regra 8
+ 45 | $ E' T' F' ) E' | ) $ | regra 4
+ 46 | $ E' T' F' ) | ) $ | match )
+ 47 | $ E' T' F' | $ | regra 11
+ 48 | $ E' T' | $ | regra 8
+ 49 | $ E' | $ | regra 4
+ 50 | $ | $ | aceita
+
+Resultado: EXPRESSAO VALIDA.
+
+=== ARVORE SINTATICA COMPLETA ===
+E
+|-- T
+|   |-- F
+|   |   |-- P
+|   |   |   `-- num [2]
+|   |   `-- F'
+|   |       |-- ^ [^]
+|   |       `-- F
+|   |           |-- P
+|   |           |   `-- num [3]
+|   |           `-- F'
+|   |               |-- ^ [^]
+|   |               `-- F
+|   |                   |-- P
+|   |                   |   `-- num [2]
+|   |                   `-- F'
+|   |                       `-- eps
+|   `-- T'
+|       |-- / [/]
+|       |-- F
+|       |   |-- P
+|       |   |   `-- num [4.5]
+|       |   `-- F'
+|       |       `-- eps
+|       `-- T'
+|           `-- eps
+`-- E'
+    |-- - [-]
+    |-- T
+    |   |-- F
+    |   |   |-- P
+    |   |   |   |-- ( [(]
+    |   |   |   |-- E
+    |   |   |   |   |-- T
+    |   |   |   |   |   |-- F
+    |   |   |   |   |   |   |-- P
+    |   |   |   |   |   |   |   `-- num [7.0]
+    |   |   |   |   |   |   `-- F'
+    |   |   |   |   |   |       `-- eps
+    |   |   |   |   |   `-- T'
+    |   |   |   |   |       `-- eps
+    |   |   |   |   `-- E'
+    |   |   |   |       |-- + [+]
+    |   |   |   |       |-- T
+    |   |   |   |       |   |-- F
+    |   |   |   |       |   |   |-- P
+    |   |   |   |       |   |   |   `-- num [1]
+    |   |   |   |       |   |   `-- F'
+    |   |   |   |       |   |       `-- eps
+    |   |   |   |       |   `-- T'
+    |   |   |   |       |       `-- eps
+    |   |   |   |       `-- E'
+    |   |   |   |           `-- eps
+    |   |   |   `-- ) [)]
+    |   |   `-- F'
+    |   |       `-- eps
+    |   `-- T'
+    |       `-- eps
+    `-- E'
+        `-- eps
