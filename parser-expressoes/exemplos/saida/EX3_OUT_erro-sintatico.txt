@@ -1,0 +1,24 @@
+=== ANALISE LEXICA (item 1a) ===
+Linha:coluna  Token     Lexema
+    1:1      num       2.0
+    1:5      +         +
+    1:7      *         *
+    1:9      num       3.0
+    2:1      $         $
+
+=== ANALISE SINTATICA LL(1) (item 1c) ===
+Pilha apresentada da base ao topo; entrada em tipos de token.
+N | Pilha | Entrada | Acao
+  1 | $ E | num + * num $ | regra 1
+  2 | $ E' T | num + * num $ | regra 5
+  3 | $ E' T' F | num + * num $ | regra 9
+  4 | $ E' T' F' P | num + * num $ | regra 13
+  5 | $ E' T' F' num | num + * num $ | match num
+  6 | $ E' T' F' | + * num $ | regra 11
+  7 | $ E' T' | + * num $ | regra 8
+  8 | $ E' | + * num $ | regra 2
+  9 | $ E' T + | + * num $ | match +
+ 10 | $ E' T | * num $ | erro: celula vazia
+Erro sintatico na linha 1, coluna 7: recebido '*' (*).
+Esperado em T: num, (
+Resultado: EXPRESSAO INVALIDA.
