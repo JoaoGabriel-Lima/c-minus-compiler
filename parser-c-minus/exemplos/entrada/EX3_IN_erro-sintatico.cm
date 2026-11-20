@@ -1,0 +1,7 @@
+/* Falta um ponto e virgula apos a declaracao. */
+void main(void)
+{
+    int valor
+    valor = 10;
+    return;
+}

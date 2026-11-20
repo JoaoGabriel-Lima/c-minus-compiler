@@ -1,0 +1,2 @@
+Erro sintatico na linha 5, coluna 5: syntax error, unexpected identificador, expecting ; or [.
+Resultado: CODIGO INVALIDO.

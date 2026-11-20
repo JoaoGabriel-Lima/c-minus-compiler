@@ -1,0 +1,182 @@
+Resultado: CODIGO VALIDO.
+
+=== ARVORE SINTATICA ===
+program
+`-- declaration-list
+    |-- declaration-list
+    |   `-- declaration
+    |       `-- fun-declaration
+    |           |-- type-specifier
+    |           |   `-- INT: int (linha 2)
+    |           |-- ID: maior (linha 2)
+    |           |-- ABRE_PARENTESE: ( (linha 2)
+    |           |-- params
+    |           |   `-- param-list
+    |           |       |-- param-list
+    |           |       |   `-- param
+    |           |       |       |-- type-specifier
+    |           |       |       |   `-- INT: int (linha 2)
+    |           |       |       `-- ID: x (linha 2)
+    |           |       |-- VIRGULA: , (linha 2)
+    |           |       `-- param
+    |           |           |-- type-specifier
+    |           |           |   `-- INT: int (linha 2)
+    |           |           `-- ID: y (linha 2)
+    |           |-- FECHA_PARENTESE: ) (linha 2)
+    |           `-- compound-stmt
+    |               |-- ABRE_CHAVE: { (linha 3)
+    |               |-- local-declarations
+    |               |   `-- eps
+    |               |-- statement-list
+    |               |   |-- statement-list
+    |               |   |   `-- eps
+    |               |   `-- statement
+    |               |       `-- selection-stmt
+    |               |           |-- IF: if (linha 4)
+    |               |           |-- ABRE_PARENTESE: ( (linha 4)
+    |               |           |-- expression
+    |               |           |   `-- simple-expression
+    |               |           |       |-- additive-expression
+    |               |           |       |   `-- term
+    |               |           |       |       `-- factor
+    |               |           |       |           `-- var
+    |               |           |       |               `-- ID: x (linha 4)
+    |               |           |       |-- relop
+    |               |           |       |   `-- MAIOR_IGUAL: >= (linha 4)
+    |               |           |       `-- additive-expression
+    |               |           |           `-- term
+    |               |           |               `-- factor
+    |               |           |                   `-- var
+    |               |           |                       `-- ID: y (linha 4)
+    |               |           |-- FECHA_PARENTESE: ) (linha 4)
+    |               |           |-- statement
+    |               |           |   `-- return-stmt
+    |               |           |       |-- RETURN: return (linha 5)
+    |               |           |       |-- expression
+    |               |           |       |   `-- simple-expression
+    |               |           |       |       `-- additive-expression
+    |               |           |       |           `-- term
+    |               |           |       |               `-- factor
+    |               |           |       |                   `-- var
+    |               |           |       |                       `-- ID: x (linha 5)
+    |               |           |       `-- PONTO_VIRGULA: ; (linha 5)
+    |               |           |-- ELSE: else (linha 6)
+    |               |           `-- statement
+    |               |               `-- return-stmt
+    |               |                   |-- RETURN: return (linha 7)
+    |               |                   |-- expression
+    |               |                   |   `-- simple-expression
+    |               |                   |       `-- additive-expression
+    |               |                   |           `-- term
+    |               |                   |               `-- factor
+    |               |                   |                   `-- var
+    |               |                   |                       `-- ID: y (linha 7)
+    |               |                   `-- PONTO_VIRGULA: ; (linha 7)
+    |               `-- FECHA_CHAVE: } (linha 8)
+    `-- declaration
+        `-- fun-declaration
+            |-- type-specifier
+            |   `-- VOID: void (linha 10)
+            |-- ID: main (linha 10)
+            |-- ABRE_PARENTESE: ( (linha 10)
+            |-- params
+            |   `-- VOID: void (linha 10)
+            |-- FECHA_PARENTESE: ) (linha 10)
+            `-- compound-stmt
+                |-- ABRE_CHAVE: { (linha 11)
+                |-- local-declarations
+                |   |-- local-declarations
+                |   |   `-- eps
+                |   `-- var-declaration
+                |       |-- type-specifier
+                |       |   `-- INT: int (linha 12)
+                |       |-- ID: resultado (linha 12)
+                |       `-- PONTO_VIRGULA: ; (linha 12)
+                |-- statement-list
+                |   |-- statement-list
+                |   |   |-- statement-list
+                |   |   |   |-- statement-list
+                |   |   |   |   `-- eps
+                |   |   |   `-- statement
+                |   |   |       `-- expression-stmt
+                |   |   |           |-- expression
+                |   |   |           |   |-- var
+                |   |   |           |   |   `-- ID: resultado (linha 13)
+                |   |   |           |   |-- ATRIBUICAO: = (linha 13)
+                |   |   |           |   `-- expression
+                |   |   |           |       `-- simple-expression
+                |   |   |           |           `-- additive-expression
+                |   |   |           |               `-- term
+                |   |   |           |                   `-- factor
+                |   |   |           |                       `-- call
+                |   |   |           |                           |-- ID: maior (linha 13)
+                |   |   |           |                           |-- ABRE_PARENTESE: ( (linha 13)
+                |   |   |           |                           |-- args
+                |   |   |           |                           |   `-- arg-list
+                |   |   |           |                           |       |-- arg-list
+                |   |   |           |                           |       |   `-- expression
+                |   |   |           |                           |       |       `-- simple-expression
+                |   |   |           |                           |       |           `-- additive-expression
+                |   |   |           |                           |       |               `-- term
+                |   |   |           |                           |       |                   `-- factor
+                |   |   |           |                           |       |                       `-- NUM: 10 (linha 13)
+                |   |   |           |                           |       |-- VIRGULA: , (linha 13)
+                |   |   |           |                           |       `-- expression
+                |   |   |           |                           |           `-- simple-expression
+                |   |   |           |                           |               `-- additive-expression
+                |   |   |           |                           |                   `-- term
+                |   |   |           |                           |                       `-- factor
+                |   |   |           |                           |                           `-- NUM: 5 (linha 13)
+                |   |   |           |                           `-- FECHA_PARENTESE: ) (linha 13)
+                |   |   |           `-- PONTO_VIRGULA: ; (linha 13)
+                |   |   `-- statement
+                |   |       `-- selection-stmt
+                |   |           |-- IF: if (linha 14)
+                |   |           |-- ABRE_PARENTESE: ( (linha 14)
+                |   |           |-- expression
+                |   |           |   `-- simple-expression
+                |   |           |       |-- additive-expression
+                |   |           |       |   `-- term
+                |   |           |       |       `-- factor
+                |   |           |       |           `-- var
+                |   |           |       |               `-- ID: resultado (linha 14)
+                |   |           |       |-- relop
+                |   |           |       |   `-- DIFERENTE: != (linha 14)
+                |   |           |       `-- additive-expression
+                |   |           |           `-- term
+                |   |           |               `-- factor
+                |   |           |                   `-- NUM: 0 (linha 14)
+                |   |           |-- FECHA_PARENTESE: ) (linha 14)
+                |   |           `-- statement
+                |   |               `-- compound-stmt
+                |   |                   |-- ABRE_CHAVE: { (linha 14)
+                |   |                   |-- local-declarations
+                |   |                   |   `-- eps
+                |   |                   |-- statement-list
+                |   |                   |   |-- statement-list
+                |   |                   |   |   `-- eps
+                |   |                   |   `-- statement
+                |   |                   |       `-- expression-stmt
+                |   |                   |           |-- expression
+                |   |                   |           |   |-- var
+                |   |                   |           |   |   `-- ID: resultado (linha 15)
+                |   |                   |           |   |-- ATRIBUICAO: = (linha 15)
+                |   |                   |           |   `-- expression
+                |   |                   |           |       `-- simple-expression
+                |   |                   |           |           `-- additive-expression
+                |   |                   |           |               `-- term
+                |   |                   |           |                   |-- term
+                |   |                   |           |                   |   `-- factor
+                |   |                   |           |                   |       `-- var
+                |   |                   |           |                   |           `-- ID: resultado (linha 15)
+                |   |                   |           |                   |-- mulop
+                |   |                   |           |                   |   `-- DIVISAO: / (linha 15)
+                |   |                   |           |                   `-- factor
+                |   |                   |           |                       `-- NUM: 2 (linha 15)
+                |   |                   |           `-- PONTO_VIRGULA: ; (linha 15)
+                |   |                   `-- FECHA_CHAVE: } (linha 16)
+                |   `-- statement
+                |       `-- return-stmt
+                |           |-- RETURN: return (linha 17)
+                |           `-- PONTO_VIRGULA: ; (linha 17)
+                `-- FECHA_CHAVE: } (linha 18)
