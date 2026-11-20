@@ -1,0 +1,54 @@
+\documentclass{article}
+\usepackage[paperwidth=14cm,paperheight=8cm,margin=4mm]{geometry}
+\usepackage{tikz}
+\pagestyle{empty}
+
+\begin{document}
+\centering
+\begin{tikzpicture}[
+    x=1.55cm, y=1.23cm,
+    simbolo/.style={circle, draw, minimum size=7.5mm, inner sep=0pt},
+    terminal/.style={rounded corners=2pt, draw, fill=black!6, inner sep=4pt},
+    vazio/.style={inner sep=2pt}
+]
+    \node[simbolo] (e) at (3.35,0) {$E$};
+    \node[simbolo] (t1) at (1.1,-1) {$T$};
+    \node[simbolo] (e1) at (5,-1) {$E'$};
+
+    \node[simbolo] (f1) at (0.5,-2) {$F$};
+    \node[simbolo] (t1linha) at (2,-2) {$T'$};
+    \node[terminal] (mais) at (3,-2) {$+$};
+    \node[simbolo] (t2) at (5.1,-2) {$T$};
+    \node[simbolo] (e2) at (7.2,-2) {$E'$};
+
+    \node[simbolo] (p1) at (0,-3) {$P$};
+    \node[simbolo] (f1linha) at (1,-3) {$F'$};
+    \node[vazio] (eps1) at (2,-3) {$\varepsilon$};
+    \node[simbolo] (f2) at (4.5,-3) {$F$};
+    \node[simbolo] (t2linha) at (6.2,-3) {$T'$};
+    \node[vazio] (eps2) at (7.2,-3) {$\varepsilon$};
+
+    \node[terminal] (num1) at (0,-4) {\texttt{num [2.0]}};
+    \node[vazio] (eps3) at (1,-4) {$\varepsilon$};
+    \node[simbolo] (p2) at (4,-4) {$P$};
+    \node[simbolo] (f2linha) at (5,-4) {$F'$};
+    \node[vazio] (eps4) at (6.2,-4) {$\varepsilon$};
+
+    \node[terminal] (num2) at (4,-5) {\texttt{num [3]}};
+    \node[vazio] (eps5) at (5,-5) {$\varepsilon$};
+
+    \draw (e) edge (t1) edge (e1)
+          (t1) edge (f1) edge (t1linha)
+          (e1) edge (mais) edge (t2) edge (e2)
+          (f1) edge (p1) edge (f1linha)
+          (t1linha) edge (eps1)
+          (t2) edge (f2) edge (t2linha)
+          (e2) edge (eps2)
+          (p1) edge (num1)
+          (f1linha) edge (eps3)
+          (f2) edge (p2) edge (f2linha)
+          (t2linha) edge (eps4)
+          (p2) edge (num2)
+          (f2linha) edge (eps5);
+\end{tikzpicture}
+\end{document}

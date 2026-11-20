@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage[paperwidth=14cm,paperheight=6.7cm,margin=5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\pagestyle{empty}
+
+\begin{document}
+\centering
+\begin{tikzpicture}[
+    celula/.style={draw, minimum width=17mm, minimum height=8mm, inner sep=0pt},
+    marca/.style={draw, rounded corners=2pt, fill=black!10, inner sep=3pt},
+    erro/.style={celula, very thick, fill=black!10}
+]
+    \node[font=\bfseries] at (0,2.25) {Passo 10 da análise de \texttt{2.0 + * 3.0}};
+
+    \node at (-2.55,1.56) {Pilha (base ao topo)};
+    \node at (2.55,1.56) {Entrada restante};
+    \node[anchor=east] at (-2.67,1.02) {$\$\;E'$};
+    \node[marca] (topo) at (-2.4,1.02) {$T$};
+    \node[marca] (proximo) at (2.24,1.02) {$*$};
+    \node[anchor=west] at (2.46,1.02) {$\mathrm{num}\;\$$};
+
+    \node[celula] at (-2.55,0) {$M$};
+    \node[celula] at (-0.85,0) {$\mathrm{num}$};
+    \node[celula] at (0.85,0) {$($};
+    \node[celula, fill=black!10] (coluna) at (2.55,0) {$*$};
+    \node[celula, fill=black!10] (linha) at (-2.55,-0.8) {$T$};
+    \node[celula] at (-0.85,-0.8) {5};
+    \node[celula] at (0.85,-0.8) {5};
+    \node[erro] at (2.55,-0.8) {erro};
+
+    \draw[->] (topo.south) -- (-2.4,0.58) -- (-3.68,0.58) |- (linha.west);
+    \draw[->] (proximo.south) -- (coluna.north);
+    \node at (0,-1.59) {$M[T,*]$ indica erro na linha 1, coluna 7.};
+\end{tikzpicture}
+\end{document}

@@ -4,4 +4,3 @@ Esta pasta documenta a transformação da gramática de expressões, os conjunto
 
 - `LaTeX/*`*: Conteúdo do PDF so que em LaTeX.
 - `analise-ll1.pdf`: PDF compilado.
-- `tabela-ll1.json`: produções e tabela para conferência da implementação em C.
