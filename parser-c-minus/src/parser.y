@@ -14,6 +14,7 @@ void yyerror(const char *mensagem);
 %}
 
 %define parse.error detailed
+%define parse.lac full
 %locations
 %union { No *no; }
 
@@ -32,18 +33,19 @@ void yyerror(const char *mensagem);
 %nonassoc SEM_ELSE
 %nonassoc ELSE
 
-%type <no> program declaration_list declaration var_declaration type_specifier
+%type <no> declaration_list declaration var_declaration type_specifier
 %type <no> fun_declaration params param_list param compound_stmt local_declarations
 %type <no> statement_list statement expression_stmt selection_stmt iteration_stmt
 %type <no> return_stmt expression var simple_expression relop additive_expression
 %type <no> addop term mulop factor call args arg_list
+%destructor { liberar_arvore($$); } <no>
 %start program
 
 %%
 
 program
     : declaration_list
-        { raiz_sintatica = $$ = criar_no("program", 1, $1); }
+        { raiz_sintatica = criar_no("program", 1, $1); }
     ;
 
 declaration_list

@@ -1,5 +1,7 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Wno-sign-compare -O2
+BISON ?= bison
+FLEX ?= flex
 
 SRC_DIR = src
 BUILD_DIR = build
@@ -15,16 +17,19 @@ all: $(TARGET)
 $(TARGET): $(PARSER_C) $(LEXER_C) $(SRC_DIR)/main.c $(SRC_DIR)/arvore.c $(SRC_DIR)/arvore.h | $(BIN_DIR)
 	$(CC) $(CFLAGS) -I$(SRC_DIR) -I$(BUILD_DIR) $(PARSER_C) $(LEXER_C) $(SRC_DIR)/main.c $(SRC_DIR)/arvore.c -o $@
 
-$(PARSER_C) $(PARSER_H) &: $(SRC_DIR)/parser.y $(SRC_DIR)/arvore.h | $(BUILD_DIR)
-	bison -d -o $(PARSER_C) $(SRC_DIR)/parser.y
+$(PARSER_C): $(SRC_DIR)/parser.y $(SRC_DIR)/arvore.h | $(BUILD_DIR)
+	"$(BISON)" -d -o $@ $<
+
+$(PARSER_H): $(PARSER_C)
+	@test -f $@ || "$(BISON)" -d -o $(PARSER_C) $(SRC_DIR)/parser.y
 
 $(LEXER_C): $(SRC_DIR)/scanner.l $(PARSER_H) | $(BUILD_DIR)
-	flex -o $@ $<
+	"$(FLEX)" -o $@ $<
 
 $(BIN_DIR) $(BUILD_DIR):
 	@mkdir -p $@
 
-# Gera as saidas reais dos tres exemplos.
+# Gera as saídas dos três exemplos.
 exemplos: $(TARGET)
 	@mkdir -p exemplos/saida
 	./$(TARGET) exemplos/entrada/EX1_IN_funcoes-vetores.cm > exemplos/saida/EX1_OUT_funcoes-vetores.txt 2>&1
