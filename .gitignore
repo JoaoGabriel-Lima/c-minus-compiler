@@ -1,13 +1,22 @@
 
 .DS_Store
+
+# Artefatos dos analisadores e scanners
 scanner-manual/scanner/scanner
+scanner-manual/scanner/scanner.exe
+scanner-manual/scanner/bin/
 scanner-flex/scanner
+scanner-flex/scanner.exe
 scanner-flex/lex.yy.c
+scanner-flex/bin/
+scanner-flex/build/
 
 # Analisador sintatico de expressoes (Item 1)
 parser-expressoes/analisador
 parser-expressoes/analisador.exe
 parser-expressoes/src/*.o
+parser-expressoes/bin/
+parser-expressoes/build/
 
 # Arquivos auxiliares do LaTeX
 *.aux
@@ -16,3 +25,13 @@ parser-expressoes/src/*.o
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Analisador sintatico de C-Minus (Item 2, Bison + Flex)
+parser-c-minus/analisador
+parser-c-minus/analisador.exe
+parser-c-minus/bin/
+parser-c-minus/build/
+parser-c-minus/*.o
+parser-c-minus/parser.tab.c
+parser-c-minus/parser.tab.h
+parser-c-minus/lex.yy.c

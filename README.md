@@ -1,7 +1,7 @@
 ### **TCC00289 - COMPILADORES**
 
-Universidade Federal Fluminense  
-2026.2  
+Universidade Federal Fluminense
+2026.2
 **Professora: Flavia Cristina Bernardini**
 
 ## Integrantes do grupo
@@ -15,6 +15,10 @@ Universidade Federal Fluminense
 - Linguagem escolhida: C-
 - Implementação: C
 - Gerador de analisador léxico: Flex
+
+## Organização dos componentes
+
+Os componentes executáveis seguem o mesmo padrão: fontes editáveis em `src/`, arquivos intermediários ou gerados em `build/` e executáveis em `bin/`. As pastas `build/` e `bin/` são criadas pelo `make` e removidas por `make clean`.
 
 ## BNF de referência
 
@@ -196,7 +200,7 @@ O AFD original possuía nove estados. Depois da minimização, `B` foi unido a `
 
 ### Implementação do scanner manual
 
-Escrevemos o scanner manual em C no arquivo [scanner.c](scanner-manual/scanner/scanner.c). Ele recebe um arquivo `.cm`, lê um caractere de cada vez e percorre os estados do AFD mínimo.
+Escrevemos o scanner manual em C no arquivo [scanner.c](scanner-manual/scanner/src/scanner.c). Ele recebe um arquivo `.cm`, lê um caractere de cada vez e percorre os estados do AFD mínimo.
 
 O scanner separa a entrada em tokens e mostra a linha e o lexema de cada um. Seguimos a estrutura mostrada nos slides da aula
 
@@ -204,17 +208,18 @@ O scanner separa a entrada em tokens e mostra a linha e o lexema de cada um. Seg
 
 Os estados foram representados por um `enum` em C:
 
-| Estado                  | Uso                                                 |
-| ----------------------- | --------------------------------------------------- |
-| `ESTADO_INICIAL`        | Decide a transição a partir do caractere lido       |
-| `ESTADO_ID`             | Lê uma sequência de letras                          |
-| `ESTADO_NUM`            | Lê uma sequência de dígitos                         |
-| `ESTADO_PONTO_VIRGULA`  | Reconhece `;`                                       |
-| `ESTADO_ABRE_COLCHETE`  | Reconhece `[`                                       |
-| `ESTADO_FECHA_COLCHETE` | Reconhece `]`                                       |
+
+| Estado                  | Uso                                                  |
+| ----------------------- | ---------------------------------------------------- |
+| `ESTADO_INICIAL`        | Decide a transição a partir do caractere lido      |
+| `ESTADO_ID`             | Lê uma sequência de letras                         |
+| `ESTADO_NUM`            | Lê uma sequência de dígitos                       |
+| `ESTADO_PONTO_VIRGULA`  | Reconhece`;`                                         |
+| `ESTADO_ABRE_COLCHETE`  | Reconhece`[`                                         |
+| `ESTADO_FECHA_COLCHETE` | Reconhece`]`                                         |
 | `ESTADO_BRANCO`         | Ignora espaços, tabs e quebras de linha             |
 | `ESTADO_ERRO`           | Indica um caractere que não pertence ao subconjunto |
-| `ESTADO_FIM`            | Indica que o arquivo terminou                       |
+| `ESTADO_FIM`            | Indica que o arquivo terminou                        |
 
 Para cada token, o scanner começa em `ESTADO_INICIAL`. O próximo estado é escolhido dentro de um `switch`, de acordo com o caractere retornado por `fgetc`.
 
@@ -243,8 +248,8 @@ make -C scanner-manual/scanner
 Para executar com um dos arquivos de exemplo:
 
 ```bash
-./scanner-manual/scanner/scanner scanner-manual/scanner/exemplos/valido.cm
-./scanner-manual/scanner/scanner scanner-manual/scanner/exemplos/invalido.cm
+./scanner-manual/scanner/bin/scanner scanner-manual/scanner/exemplos/valido.cm
+./scanner-manual/scanner/bin/scanner scanner-manual/scanner/exemplos/invalido.cm
 ```
 
 #### Teste com entrada válida
@@ -276,7 +281,7 @@ Os dois caracteres geram erros léxicos. O scanner continua a leitura e ainda re
 
 ## Scanner gerado com Flex
 
-Depois do scanner manual, criamos uma segunda versão utilizando o Flex. Essa versão reconhece os tokens da BNF completa e está no arquivo [scanner.l](scanner-flex/scanner.l).
+Depois do scanner manual, criamos uma segunda versão utilizando o Flex. Essa versão reconhece os tokens da BNF completa e está no arquivo [scanner.l](scanner-flex/src/scanner.l).
 
 O scanner reconhece:
 
@@ -299,8 +304,8 @@ make -C scanner-flex
 Para executar os exemplos completos:
 
 ```bash
-./scanner-flex/scanner scanner-flex/exemplos/completo-valido.cm
-./scanner-flex/scanner scanner-flex/exemplos/completo-invalido.cm
+./scanner-flex/bin/scanner scanner-flex/exemplos/completo-valido.cm
+./scanner-flex/bin/scanner scanner-flex/exemplos/completo-invalido.cm
 ```
 
 ### Teste com a BNF completa
@@ -370,15 +375,15 @@ Na raiz do repositório, executamos os exemplos assim.
 
 ```bash
 make -C parser-expressoes
-./parser-expressoes/analisador parser-expressoes/exemplos/entrada/EX1_IN_operacoes-parenteses.exp
-./parser-expressoes/analisador parser-expressoes/exemplos/entrada/EX2_IN_potencia-divisao.exp
-./parser-expressoes/analisador parser-expressoes/exemplos/entrada/EX3_IN_erro-sintatico.exp
+./parser-expressoes/bin/analisador parser-expressoes/exemplos/entrada/EX1_IN_operacoes-parenteses.exp
+./parser-expressoes/bin/analisador parser-expressoes/exemplos/entrada/EX2_IN_potencia-divisao.exp
+./parser-expressoes/bin/analisador parser-expressoes/exemplos/entrada/EX3_IN_erro-sintatico.exp
 ```
 
 Também dá para acompanhar a árvore acima com a mesma expressão pela entrada padrão.
 
 ```bash
-printf '2.0 + 3\n' | ./parser-expressoes/analisador -
+printf '2.0 + 3\n' | ./parser-expressoes/bin/analisador -
 ```
 
 Com `--tokens`, vemos só a análise léxica. Com `--sem-passos`, vemos os tokens e o resultado, além da árvore quando a expressão é válida.

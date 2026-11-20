@@ -1,20 +1,29 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2
-SRC = src/main.c src/lexer.c src/parser.c
-OBJ = $(SRC:.c=.o)
 
-all: analisador
+SRC_DIR = src
+BUILD_DIR = build
+BIN_DIR = bin
+EXEEXT = $(if $(filter Windows_NT,$(OS)),.exe,)
+TARGET = $(BIN_DIR)/analisador$(EXEEXT)
+OBJECTS = $(BUILD_DIR)/main.o $(BUILD_DIR)/lexer.o $(BUILD_DIR)/parser.o
 
-analisador: $(OBJ)
-	$(CC) $(CFLAGS) $(OBJ) -o $@
+all: $(TARGET)
 
-src/%.o: src/%.c
+$(TARGET): $(OBJECTS) | $(BIN_DIR)
+	$(CC) $(CFLAGS) $(OBJECTS) -o $@
+
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(OBJ): src/lexer.h
-src/main.o src/parser.o: src/parser.h
+$(OBJECTS): $(SRC_DIR)/lexer.h
+$(BUILD_DIR)/main.o $(BUILD_DIR)/parser.o: $(SRC_DIR)/parser.h
+
+$(BIN_DIR) $(BUILD_DIR):
+	@mkdir -p $@
 
 clean:
-	rm -f analisador analisador.exe $(OBJ)
+	rm -f analisador analisador.exe $(SRC_DIR)/*.o $(TARGET) $(OBJECTS)
+	@rmdir $(BIN_DIR) $(BUILD_DIR) 2>/dev/null || true
 
 .PHONY: all clean

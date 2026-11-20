@@ -5,6 +5,8 @@ Nesta parte do trabalho, começamos pelas expressões matemáticas. Primeiro sep
 ## Estrutura
 
 - `src/` — Código-fonte do analisador léxico e sintático.
+- `build/` — Arquivos-objeto gerados durante a compilação.
+- `bin/` — Executável compilado.
 - `gramatica/1b/` — Resolução LL(1), tabela preditiva e PDF.
 - `exemplos/entrada/` — Expressões utilizadas nos testes.
 - `exemplos/saida/` — Saídas correspondentes às entradas.
@@ -21,7 +23,7 @@ make
 ## Execução
 
 ```bash
-./analisador exemplos/entrada/EX1_IN_operacoes-parenteses.exp
+./bin/analisador exemplos/entrada/EX1_IN_operacoes-parenteses.exp
 ```
 
 O analisador exibe os tokens, os passos da análise LL(1), o resultado e, para expressões válidas, a árvore sintática completa.
