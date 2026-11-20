@@ -15,6 +15,7 @@ Universidade Federal Fluminense
 - Linguagem escolhida: C-
 - Implementação: C
 - Gerador de analisador léxico: Flex
+- Gerador de analisador sintático C-Minus: GNU Bison
 
 ## Organização dos componentes
 
@@ -342,7 +343,7 @@ Utilizamos o gemini apenas para configurar corretamente os Makefiles do projeto 
 
 Na segunda parte do trabalho, começamos pela gramática de expressões matemáticas do item 1. Para essa gramática, fizemos um analisador léxico em C, montamos a tabela LL(1) e usamos a tabela para analisar as expressões e montar a árvore sintática. O código está em [parser-expressoes](parser-expressoes/).
 
-Fizemos os dois analisadores de expressões em C, à mão. Para o item 2, o enunciado pede um sintático de C- gerado com Yacc ou equivalente que consuma os tokens do scanner da primeira entrega.
+Fizemos os dois analisadores de expressões em C, à mão. No item 2, usamos o GNU Bison para construir o analisador sintático de C-Minus, aproveitando as regras do scanner Flex da primeira entrega.
 
 ### Analisador léxico (item 1a)
 
@@ -401,3 +402,16 @@ No [terceiro exemplo](parser-expressoes/exemplos/entrada/EX3_IN_erro-sintatico.e
 ![Passo 10: T no topo da pilha e asterisco na entrada levam a uma célula de erro na tabela LL(1)](parser-expressoes/imagens/erro-na-tabela.png)
 
 O [fonte do desenho em LaTeX](parser-expressoes/imagens/erro-na-tabela.tex) pode ser compilado no Overleaf.
+
+## Analisador sintático C-Minus (item 2)
+
+Para a linguagem C-Minus, construímos o analisador sintático com **GNU Bison**, usando a gramática [C-Syntax.pdf](BNF/C-Syntax.pdf) e os tokens produzidos pelo scanner da primeira entrega. O scanner integrado está em [parser-c-minus/src/scanner.l](parser-c-minus/src/scanner.l), e o original foi preservado em `scanner-flex/src/`.
+
+O parser reconhece declarações de variáveis e funções, parâmetros, vetores, comandos de seleção e repetição, retornos, expressões e chamadas. Para programas válidos, mostra a árvore sintática; caso contrário, informa o erro e sua posição. A implementação e os três exemplos estão em [parser-c-minus](parser-c-minus/).
+
+```bash
+make -C parser-c-minus
+./parser-c-minus/bin/analisador parser-c-minus/exemplos/entrada/EX1_IN_funcoes-vetores.cm
+./parser-c-minus/bin/analisador parser-c-minus/exemplos/entrada/EX2_IN_condicoes-retorno.cm
+./parser-c-minus/bin/analisador parser-c-minus/exemplos/entrada/EX3_IN_erro-sintatico.cm
+```
