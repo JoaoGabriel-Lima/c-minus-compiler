@@ -1,0 +1,55 @@
+\clearpage
+\section*{Execuções do analisador (itens 1a e 1c)}
+
+\subsection*{Expressão curta}
+
+Começamos com \texttt{2.0 + 3} para acompanhar a análise inteira na mesma captura. O programa mostra os tokens, os 17 passos da pilha, a aceitação e a árvore de análise.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{capturas/expressao-curta.png}
+\end{center}
+
+\clearpage
+\subsection*{EX1. Operações e parênteses}
+
+Usamos \texttt{2.0 + 3.5 * (4 - 1)} para testar operações dentro e fora dos parênteses. A captura mostra os tokens e os 40 passos até a aceitação.
+
+\begin{center}
+\includegraphics[trim=0 724bp 0 0,clip,width=\linewidth,height=0.87\textheight,keepaspectratio]{capturas/ex1-operacoes-parenteses.png}
+\end{center}
+
+\clearpage
+\subsection*{EX1. Árvore de análise}
+
+Na árvore do EX1, os parênteses aparecem como folhas. A subtração fica no ramo da expressão entre eles.
+
+\begin{center}
+\includegraphics[trim=0 0 0 878bp,clip,width=\linewidth,height=0.87\textheight,keepaspectratio]{capturas/ex1-operacoes-parenteses.png}
+\end{center}
+
+\clearpage
+\subsection*{EX2. Potenciação e divisão}
+
+Usamos \texttt{2 \char94\ 3 \char94\ 2 / 4.5 - (7.0 + 1)} para testar potências em sequência, divisão e outra expressão entre parênteses. A captura mostra os tokens e os 50 passos até a aceitação.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{capturas/ex2-tokens-e-passos.png}
+\end{center}
+
+\clearpage
+\subsection*{EX2. Árvore de análise}
+
+O segundo \texttt{\char94} fica no ramo direito do primeiro. Assim, a árvore agrupa as potências como \texttt{2 \char94\ (3 \char94\ 2)}.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{capturas/ex2-arvore.png}
+\end{center}
+
+\clearpage
+\subsection*{EX3. Erro sintático}
+
+Em \texttt{2.0 + * 3.0}, o léxico reconhece todos os tokens. Depois de consumir o \texttt{+}, o sintático consulta $M[T,*]$ no passo 10. A célula indica erro na linha 1, coluna 7. Pela linha de $T$ na tabela, o programa informa que esperava \texttt{num} ou \texttt{(}.
+
+\begin{center}
+\includegraphics[width=\linewidth,keepaspectratio]{capturas/ex3-erro-sintatico.png}
+\end{center}

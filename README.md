@@ -8,7 +8,7 @@ Universidade Federal Fluminense
 
 - João Gabriel Lima Marinho — [@JoaoGabriel-Lima](https://github.com/JoaoGabriel-Lima) — <jglimamarinho@id.uff.br>
 - Júlia dos Santos Spezani — [@JSpezan](https://github.com/JSpezan) - <juliaspezani@id.uff.br>
-- Lucas Miranda — [@miranda-cs](https://github.com/miranda-cs) — <mirandalucas@id.uff.br>
+- Lucas Miranda — [@zckfw](https://github.com/zckfw) — <mirandalucas@id.uff.br>
 
 ## Linguagem e ferramentas
 
@@ -347,11 +347,11 @@ No [lexer.c](parser-expressoes/src/lexer.c), reconhecemos os operadores `+`, `-`
 
 Primeiro retiramos a recursão à esquerda de `E` e `T`. Em `F`, as duas alternativas começavam por `P`, então colocamos esse `P` em comum e deixamos a decisão sobre o `^` para `F'`. Depois calculamos os conjuntos Primeiro e Sequência e montamos a tabela. Como cada célula recebeu no máximo uma produção, a gramática transformada é LL(1).
 
-O cálculo dos conjuntos e a tabela com as células de erro estão em [Gramática e tabela LL(1)](parser-expressoes/gramatica/1b/analise-ll1.pdf). Usamos a mesma numeração das produções no [parser.c](parser-expressoes/src/parser.c) e nos passos da execução.
+No [relatório da questão 1](parser-expressoes/gramatica/1b/analise-ll1.pdf), mostramos o cálculo dos conjuntos e a tabela com as células de erro. Usamos a mesma numeração das produções no [parser.c](parser-expressoes/src/parser.c) e nos passos da execução. As capturas do terminal estão na seção *Execuções do analisador* do PDF.
 
 ### Análise com pilha e árvore (item 1c)
 
-Começamos com `$` na base da pilha e `E` no topo. Quando o topo é um não terminal, consultamos a tabela usando o próximo token da entrada. Se encontramos uma produção, empilhamos seus símbolos da direita para a esquerda para ler primeiro o que aparece à esquerda. Quando o topo é um terminal igual ao próximo token, avançamos na entrada. A expressão é aceita quando tanto o topo quanto o próximo token são `$`.
+Começamos com `$` na base da pilha e `E` no topo. Quando o topo é um não terminal, consultamos a tabela usando o próximo token da entrada. Se encontramos uma produção, empilhamos seus símbolos da direita para a esquerda para ler primeiro o que aparece à esquerda. Quando um terminal coincide com o próximo token, retiramos esse terminal da pilha e avançamos na entrada. A expressão é aceita quando tanto o topo quanto o próximo token são `$`.
 
 Por exemplo, em `2.0 + 3`, a execução chega a `E'` no topo da pilha com `+` na entrada. A célula `M[E', +]` aponta para a regra 2 (`E' → + T E'`). No fim da expressão aplicamos a regra 4 (`E' → ε`). Na saída, a produção vazia aparece como `eps`.
 
