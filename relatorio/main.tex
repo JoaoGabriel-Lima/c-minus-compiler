@@ -1,0 +1,77 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{pdfpages}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usepackage{verbatim}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Compiladores}
+\fancyhead[R]{\small Análise Sintática}
+\fancyfoot[C]{\small\thepage}
+
+\IfFileExists{item-2.tex}{
+    \newcommand{\pastarelatorio}{}
+    \newcommand{\pastarepo}{../}
+}{
+    \newcommand{\pastarelatorio}{relatorio/}
+    \newcommand{\pastarepo}{}
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large Universidade Federal Fluminense\par}
+{\large TCC00289 · Compiladores · 2026.2\par}
+\vfill
+{\LARGE\bfseries Relatório do trabalho de compiladores\par}
+\vspace{10pt}
+{\Large Análise léxica e análise sintática\par}
+\vfill
+João Gabriel Lima Marinho\par
+Júlia dos Santos Spezani\par
+Lucas Miranda\par
+\vspace{12pt}
+Professora Flavia Cristina Bernardini\par
+\vfill
+\begin{minipage}{0.8\textwidth}
+Na primeira entrega, construímos o scanner de C-. Na segunda, começamos com um analisador LL(1) para expressões e depois adaptamos o scanner de C- para trabalhar com o Bison. Reunimos aqui o relatório da primeira entrega, a resolução e as execuções do item 1 e a integração do item 2.
+\end{minipage}
+\end{titlepage}
+
+\includepdf[pages=-]{\pastarelatorio relatorio-lexico.pdf}
+
+\section*{Item 1. Análise de expressões}
+
+Escrevemos o léxico e o sintático em C. Separamos os dois porque o sintático consulta a tabela pelo tipo do token, enquanto a saída usa também o lexema e a posição na entrada. A pilha guarda os símbolos que ainda precisam ser analisados. A cada produção, acrescentamos os filhos na ordem da gramática e empilhamos os símbolos em ordem inversa para ler primeiro o da esquerda.
+
+A gramática inicial de expressões tem recursão à esquerda em \texttt{E} e \texttt{T}. Em \texttt{F}, as alternativas têm o prefixo \texttt{P} em comum. A resolução a seguir mostra como tratamos esses dois casos antes de construir a tabela. Na demonstração inválida, um operador reconhecido pelo léxico cai numa célula de erro do sintático.
+
+Seguimos a análise descendente dos slides 4a. A transformação da gramática está nas páginas 95 a 98 e 146 a 147. A tabela LL(1) e o formato da simulação com pilha, entrada e ação aparecem nas páginas 181 a 185 e 129 a 132, respectivamente.
+
+\subsection*{Entradas usadas no item 1}
+
+\begin{itemize}
+    \item EX1, operações e parênteses. \verb|2.0 + 3.5 * (4 - 1)|
+    \item EX2, potenciação e divisão. \verb|2 ^ 3 ^ 2 / 4.5 - (7.0 + 1)|
+    \item EX3, erro sintático após a soma. \verb|2.0 + * 3.0|
+\end{itemize}
+
+As capturas no fim da resolução registram a entrada, os passos e a saída de cada execução. Os arquivos completos estão em \texttt{parser-expressoes/exemplos/}.
+
+\clearpage
+\includepdf[pages=-]{\pastarepo parser-expressoes/gramatica/1b/analise-ll1.pdf}
+
+\input{\pastarelatorio item-2}
+
+\end{document}

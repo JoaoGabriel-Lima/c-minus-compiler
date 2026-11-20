@@ -1,7 +1,9 @@
 ### **TCC00289 - COMPILADORES**
 
 Universidade Federal Fluminense
+
 2026.2
+
 **Professora: Flavia Cristina Bernardini**
 
 ## Integrantes do grupo
@@ -24,6 +26,8 @@ Os componentes executáveis seguem o mesmo padrão: fontes editáveis em `src/`,
 ## BNF de referência
 
 A gramática utilizada está no documento [BNF Grammar for C-Minus](BNF/C-Syntax.pdf).
+
+O [relatório do trabalho](relatorio/relatorio-compiladores.pdf) reúne a análise léxica da primeira entrega, a tabela LL(1) do item 1 e a integração entre Flex e Bison do item 2.
 
 ## Scanner Manual
 
@@ -209,18 +213,17 @@ O scanner separa a entrada em tokens e mostra a linha e o lexema de cada um. Seg
 
 Os estados foram representados por um `enum` em C:
 
-
-| Estado                  | Uso                                                  |
-| ----------------------- | ---------------------------------------------------- |
-| `ESTADO_INICIAL`        | Decide a transição a partir do caractere lido      |
-| `ESTADO_ID`             | Lê uma sequência de letras                         |
-| `ESTADO_NUM`            | Lê uma sequência de dígitos                       |
-| `ESTADO_PONTO_VIRGULA`  | Reconhece`;`                                         |
-| `ESTADO_ABRE_COLCHETE`  | Reconhece`[`                                         |
-| `ESTADO_FECHA_COLCHETE` | Reconhece`]`                                         |
+| Estado                  | Uso                                                 |
+| ----------------------- | --------------------------------------------------- |
+| `ESTADO_INICIAL`        | Decide a transição a partir do caractere lido       |
+| `ESTADO_ID`             | Lê uma sequência de letras                          |
+| `ESTADO_NUM`            | Lê uma sequência de dígitos                         |
+| `ESTADO_PONTO_VIRGULA`  | Reconhece `;`                                       |
+| `ESTADO_ABRE_COLCHETE`  | Reconhece `[`                                       |
+| `ESTADO_FECHA_COLCHETE` | Reconhece `]`                                       |
 | `ESTADO_BRANCO`         | Ignora espaços, tabs e quebras de linha             |
 | `ESTADO_ERRO`           | Indica um caractere que não pertence ao subconjunto |
-| `ESTADO_FIM`            | Indica que o arquivo terminou                        |
+| `ESTADO_FIM`            | Indica que o arquivo terminou                       |
 
 Para cada token, o scanner começa em `ESTADO_INICIAL`. O próximo estado é escolhido dentro de um `switch`, de acordo com o caractere retornado por `fgetc`.
 
@@ -335,10 +338,6 @@ Também executamos os scanners com o exemplo inválido. Os dois identificaram os
 
 Assim, para os tokens do subconjunto escolhido, o scanner manual e o scanner gerado pelo Flex apresentaram a mesma saída.
 
-### Uso de IA
-
-Utilizamos o gemini apenas para configurar corretamente os Makefiles do projeto e auxiliar no entendimento da estrutura do Flex. O grupo se reuniu remotamente para discutir a implementação do scanner manual, a construção do AFN e do AFD, a minimização do AFD e a implementação do scanner com Flex
-
 ## Analisador sintático de expressões
 
 Na segunda parte do trabalho, começamos pela gramática de expressões matemáticas do item 1. Para essa gramática, fizemos um analisador léxico em C, montamos a tabela LL(1) e usamos a tabela para analisar as expressões e montar a árvore sintática. O código está em [parser-expressoes](parser-expressoes/).
@@ -353,7 +352,7 @@ No [lexer.c](parser-expressoes/src/lexer.c), reconhecemos os operadores `+`, `-`
 
 Primeiro retiramos a recursão à esquerda de `E` e `T`. Em `F`, as duas alternativas começavam por `P`, então colocamos esse `P` em comum e deixamos a decisão sobre o `^` para `F'`. Depois calculamos os conjuntos Primeiro e Sequência e montamos a tabela. Como cada célula recebeu no máximo uma produção, a gramática transformada é LL(1).
 
-No [relatório da questão 1](parser-expressoes/gramatica/1b/analise-ll1.pdf), mostramos o cálculo dos conjuntos e a tabela com as células de erro. Usamos a mesma numeração das produções no [parser.c](parser-expressoes/src/parser.c) e nos passos da execução. As capturas do terminal estão na seção *Execuções do analisador* do PDF.
+No [relatório da questão 1](parser-expressoes/gramatica/1b/analise-ll1.pdf), mostramos o cálculo dos conjuntos e a tabela com as células de erro. Usamos a mesma numeração das produções no [parser.c](parser-expressoes/src/parser.c) e nos passos da execução. As capturas do terminal estão na seção _Execuções do analisador_ do PDF.
 
 ### Análise com pilha e árvore (item 1c)
 
@@ -405,9 +404,9 @@ O [fonte do desenho em LaTeX](parser-expressoes/imagens/erro-na-tabela.tex) pode
 
 ## Analisador sintático C-Minus (item 2)
 
-Para a linguagem C-Minus, construímos o analisador sintático com **GNU Bison**, usando a gramática [C-Syntax.pdf](BNF/C-Syntax.pdf) e os tokens produzidos pelo scanner da primeira entrega. O scanner integrado está em [parser-c-minus/src/scanner.l](parser-c-minus/src/scanner.l), e o original foi preservado em `scanner-flex/src/`.
+Partimos do scanner Flex da primeira entrega. Antes, cada regra imprimia o nome do token e o lexema. Na versão integrada, a mesma regra devolve o token para o Bison, junto com o nó que representa seu lexema na árvore. Também guardamos a coluna, além da linha, para indicar onde foi encontrado um erro. [Scanner adaptado](parser-c-minus/src/scanner.l)
 
-O parser reconhece declarações de variáveis e funções, parâmetros, vetores, comandos de seleção e repetição, retornos, expressões e chamadas. Para programas válidos, mostra a árvore sintática; caso contrário, informa o erro e sua posição. A implementação e os três exemplos estão em [parser-c-minus](parser-c-minus/).
+No Bison, usamos as produções da BNF e montamos a árvore a cada redução. No caso de dois `if` aninhados, ligamos o `else` ao `if` mais próximo. Para reproduzir as execuções abaixo, usamos GNU Bison 3.8, Flex, um compilador C e `make`. [Gramática e detalhes da compilação](parser-c-minus/README.md)
 
 ```bash
 make -C parser-c-minus
@@ -415,3 +414,13 @@ make -C parser-c-minus
 ./parser-c-minus/bin/analisador parser-c-minus/exemplos/entrada/EX2_IN_condicoes-retorno.cm
 ./parser-c-minus/bin/analisador parser-c-minus/exemplos/entrada/EX3_IN_erro-sintatico.cm
 ```
+
+No EX1, a árvore mostra as declarações de função, o vetor e a chamada `soma(i, 1)` dentro do `while`. No EX2, mostra a comparação `x >= y` e os dois ramos do `if/else`. [Saída do EX1](parser-c-minus/exemplos/saida/EX1_OUT_funcoes-vetores.txt) · [Saída do EX2](parser-c-minus/exemplos/saida/EX2_OUT_condicoes-retorno.txt)
+
+No EX3, falta `;` depois de `int valor`. O próximo `valor`, na linha 5, é o ponto em que o parser percebe o erro. Ali, a declaração ainda pode continuar com `[` ou terminar com `;`. [Saída do EX3](parser-c-minus/exemplos/saida/EX3_OUT_erro-sintatico.txt)
+
+## Uso de IA
+
+Na etapa léxica, nos reunimos para discutir a implementação dos scanners e a construção e minimização dos autômatos. Usamos o Gemini para entender a estrutura do Flex e ajustar os Makefiles dessa etapa.
+
+Na etapa sintática, nos reunimos para discutir a implementação dos analisadores e como mostrar os exemplos.

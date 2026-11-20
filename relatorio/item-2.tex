@@ -1,0 +1,97 @@
+\section*{Item 2. Análise sintática de C-}
+
+Usamos o GNU Bison para gerar um parser LALR(1) a partir da gramática de C-. Os slides 4b da aula apresentam o Bison entre as implementações de Yacc (página 117). Mantivemos os nomes das produções da BNF nos nós da árvore. Assim, ao ler uma saída, conseguimos localizar no código a regra que montou cada ramo.
+
+\subsection*{Como ligamos o scanner ao parser}
+
+Partimos das regras Flex da primeira entrega. Por exemplo, \texttt{[a-zA-Z]+} continua reconhecendo identificadores e \texttt{[0-9]+} continua reconhecendo números. Comentários e espaços continuam sendo ignorados, com a posição atualizada durante a leitura.
+
+Antes, a ação de um identificador imprimia \texttt{ID} e o lexema. Na versão integrada, a ação devolve \texttt{ID} ao Bison e coloca em \texttt{yylval} a folha com o lexema. Também passamos linha e coluna em \texttt{yylloc}. O Bison chama \texttt{yylex()} sempre que precisa do próximo token.
+
+\begin{center}
+\input{\pastarelatorio fluxo-item-2}
+\end{center}
+
+\subsection*{Decisões e dificuldades}
+
+O Bison monta a árvore de baixo para cima. Ao reduzir uma produção, usamos os nós dos símbolos do lado direito como filhos do novo nó. As folhas guardam o token, o lexema e a linha. Quando a entrada é aceita, a árvore começa em \texttt{program}.
+
+A BNF permite um \texttt{else} depois de dois \texttt{if} aninhados. Demos precedência ao \texttt{else} para que ele continue o \texttt{if} mais próximo. Também ajustamos a compilação para usar o Bison 3.8.2 neste Mac, onde o Bison 2.3 do sistema não reconhece as diretivas atuais de geração dos diagnósticos.
+
+\subsection*{Divisão das tarefas}
+
+No item 1, João trabalhou na implementação do léxico e do parser, Júlia na documentação da gramática e da tabela LL(1), e Lucas nos exemplos e nas saídas. A implementação e os três exemplos do item 2 chegaram na branch de Lucas Miranda. A revisão do texto, a conferência das execuções e a montagem deste relatório tiveram apoio do Codex.
+
+\clearpage
+\subsection*{Avanços e reduções em uma declaração}
+
+Para acompanhar o parser, rodamos \texttt{int valor;} com o rastreio do Bison. Organizamos as ações nas colunas usadas nos slides 4b (páginas 25 a 28). A pilha mostra os símbolos antes de cada ação, com o topo à direita.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\hline
+Pilha & Entrada restante & Ação \\
+\hline
+\texttt{\$} & \texttt{int ID ; \$} & Avança \texttt{int} \\
+\texttt{\$ int} & \texttt{ID ; \$} & Reduz \texttt{type-specifier} $\to$ \texttt{int} \\
+\texttt{\$ type-specifier} & \texttt{ID ; \$} & Avança \texttt{ID} \\
+\texttt{\$ type-specifier ID} & \texttt{; \$} & Avança \texttt{;} \\
+\texttt{\$ type-specifier ID ;} & \texttt{\$} & Reduz \texttt{var-declaration} $\to$ \texttt{type-specifier ID ;} \\
+\texttt{\$ var-declaration} & \texttt{\$} & Reduz \texttt{declaration} $\to$ \texttt{var-declaration} \\
+\texttt{\$ declaration} & \texttt{\$} & Reduz \texttt{declaration-list} $\to$ \texttt{declaration} \\
+\texttt{\$ declaration-list} & \texttt{\$} & Reduz \texttt{program} $\to$ \texttt{declaration-list} \\
+\texttt{\$ program} & \texttt{\$} & Aceita ao ler o fim da entrada \\
+\hline
+\end{tabular}
+\end{center}
+
+Depois de ler o \texttt{;}, a redução de \texttt{var-declaration} reúne três filhos na árvore. São o tipo da variável, o identificador \texttt{valor} e o ponto e vírgula.
+
+\begin{verbatim}
+        `-- var-declaration
+            |-- type-specifier
+            |   `-- INT: int (linha 1)
+            |-- ID: valor (linha 1)
+            `-- PONTO_VIRGULA: ; (linha 1)
+\end{verbatim}
+
+\clearpage
+\subsection*{Execuções do item 2}
+
+Na raiz do repositório, usamos os comandos abaixo.
+
+\begin{verbatim}
+make -C parser-c-minus
+make -C parser-c-minus exemplos
+\end{verbatim}
+
+As saídas ficam em \texttt{parser-c-minus/exemplos/saida/}.
+
+\subsubsection*{EX1. Funções e vetores}
+No primeiro exemplo, a árvore contém a função \texttt{soma}, o vetor \texttt{valores} e a chamada \texttt{soma(i, 1)} no corpo do \texttt{while}. O analisador retorna \texttt{0}.
+
+{\small\verbatiminput{\pastarepo parser-c-minus/exemplos/entrada/EX1_IN_funcoes-vetores.cm}}
+
+\clearpage
+\subsubsection*{EX2. Condições e retorno}
+No segundo exemplo, a árvore mostra a comparação \texttt{x >= y}, os dois ramos do \texttt{if/else} e a divisão dentro do outro \texttt{if}. O analisador retorna \texttt{0}.
+
+{\small\verbatiminput{\pastarepo parser-c-minus/exemplos/entrada/EX2_IN_condicoes-retorno.cm}}
+
+\subsubsection*{EX3. Declaração incompleta}
+O ponto e vírgula falta depois de \texttt{int valor}. O analisador percebe o problema ao receber o próximo identificador, na linha 5, coluna 5. Pelas produções de declaração, era esperado \texttt{;} ou \texttt{[}. O programa rejeita a entrada e retorna \texttt{1}.
+
+{\small\verbatiminput{\pastarepo parser-c-minus/exemplos/entrada/EX3_IN_erro-sintatico.cm}}
+{\scriptsize\verbatiminput{\pastarepo parser-c-minus/exemplos/saida/EX3_OUT_erro-sintatico.txt}}
+
+\begin{landscape}
+\pagestyle{empty}
+\subsection*{Saída completa do EX1}
+{\fontsize{8.2}{9.5}\selectfont\verbatiminput{\pastarepo parser-c-minus/exemplos/saida/EX1_OUT_funcoes-vetores.txt}}
+
+\clearpage
+\subsection*{Saída completa do EX2}
+{\fontsize{8.2}{9.5}\selectfont\verbatiminput{\pastarepo parser-c-minus/exemplos/saida/EX2_OUT_condicoes-retorno.txt}}
+\end{landscape}

@@ -1,6 +1,6 @@
 # Item 2 — Analisador sintático C-Minus
 
-O analisador sintático foi desenvolvido com **GNU Bison** (`src/parser.y`), seguindo a gramática do [C-Minus](../BNF/C-Syntax.pdf), e utiliza os tokens do scanner **Flex** (`src/scanner.l`), adaptado da primeira entrega. O scanner original permanece em `scanner-flex/src/`. O analisador verifica a validade sintática e gera a árvore de derivação, sem realizar análise semântica.
+Adaptamos o scanner Flex da primeira entrega para devolver os tokens ao Bison. Ao receber cada token, o parser usa a gramática do C- para verificar o programa e montar a árvore de análise. O [relatório](../relatorio/relatorio-compiladores.pdf) mostra como ligamos os dois componentes. [Gramática de referência](../BNF/C-Syntax.pdf)
 
 ## Estrutura
 
@@ -12,13 +12,15 @@ O analisador sintático foi desenvolvido com **GNU Bison** (`src/parser.y`), seg
 
 ## Compilação
 
-Requer **Bison**, **Flex**, `gcc` e `make`. Execute dentro de `parser-c-minus/`:
+Usamos **GNU Bison 3.8**, **Flex**, `gcc` e `make`. Na pasta `parser-c-minus/`, execute o comando abaixo.
 
 ```bash
 make
 ```
 
 O executável é gerado em `bin/analisador` (`bin/analisador.exe` no Windows).
+
+Se houver mais de uma versão do Bison instalada, indique qual usar com `make BISON=/caminho/para/bison`.
 
 ## Execução
 
@@ -30,15 +32,12 @@ O executável é gerado em `bin/analisador` (`bin/analisador.exe` no Windows).
 
 Para gerar as saídas reais dos três exemplos, execute `make exemplos` depois de compilar.
 
-O parser mostra a árvore sintática completa quando o programa é válido. Se houver erro, informa linha, coluna e o token ou símbolo esperado. Retorna `0` para código válido, `1` para erro e `2` para falha ao abrir o arquivo ou uso incorreto.
+Para um programa válido, o parser imprime a árvore e retorna `0`. Ao encontrar um erro léxico ou sintático, indica a linha e a coluna, rejeita a entrada e retorna `1`. Em caso de uso incorreto ou falha ao abrir o arquivo, retorna `2`.
 
 ## Exemplos
 
-
-| Entrada                       | Resultado                                                            |
-| ----------------------------- | -------------------------------------------------------------------- |
-| `EX1_IN_funcoes-vetores.cm`   | Válido: funções, parâmetros, vetor,`while` e chamada de função |
-| `EX2_IN_condicoes-retorno.cm` | Válido: condições,`if/else`, retorno e operações                |
-| `EX3_IN_erro-sintatico.cm`    | Inválido: falta`;` na declaração de variável                     |
-
-Cada `EXn_IN` tem sua saída `EXn_OUT` correspondente, gerada pelo comando `make exemplos`.
+| Entrada | O que mostramos | Saída |
+| --- | --- | --- |
+| [EX1](exemplos/entrada/EX1_IN_funcoes-vetores.cm) | Funções, vetor, `while` e chamada | [Válido](exemplos/saida/EX1_OUT_funcoes-vetores.txt) |
+| [EX2](exemplos/entrada/EX2_IN_condicoes-retorno.cm) | Comparações, `if/else` e retorno | [Válido](exemplos/saida/EX2_OUT_condicoes-retorno.txt) |
+| [EX3](exemplos/entrada/EX3_IN_erro-sintatico.cm) | Falta `;` depois de `int valor` | [Inválido](exemplos/saida/EX3_OUT_erro-sintatico.txt) |
