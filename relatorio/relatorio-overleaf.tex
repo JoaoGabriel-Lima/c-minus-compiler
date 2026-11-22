@@ -6,6 +6,7 @@
 \usepackage{newtxtext,newtxmath}
 \usepackage[margin=2.6cm]{geometry}
 \usepackage{amsmath,booktabs,tabularx}
+\usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{tikz}
@@ -43,6 +44,8 @@
 \newcommand{\repo}{https://github.com/JoaoGabriel-Lima/c-minus-compiler}
 \newcommand{\pasta}[2]{\href{\repo/tree/main/#1}{#2}}
 \newcommand{\arquivo}[2]{\href{\repo/blob/main/#1}{#2}}
+\newcommand{\saidaexemplo}[2]{%
+  \arquivo{#1/exemplos/saida/#2}{\textcolor{tinta}{\small\underline{Saída integral}}}}
 
 \lstset{
   basicstyle=\small\ttfamily,
@@ -558,6 +561,21 @@ Linha & Token & Lexema \\
 \end{center}
 
 Na entrada inválida, \codigo{int valor@;} e \verb|void lista[20#];| causaram erros nas linhas 1 e 2, respectivamente. O scanner continuou lendo e reconheceu os símbolos seguintes. Os arquivos e as execuções estão na pasta do \pasta{scanner-manual/scanner}{scanner manual}.
+
+\begin{relfig}
+\begin{minipage}[t]{0.46\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{imagens/scanner-manual-valido.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{imagens/scanner-manual-invalido.png}
+\end{minipage}
+\legenda{Saídas do scanner manual. À esquerda, os tokens das três declarações válidas. À direita, os caracteres inválidos e os tokens lidos depois de cada erro.}
+\end{relfig}
+
 \clearpage
 \subsection{Scanner gerado com Flex}
 
@@ -597,6 +615,11 @@ Subconjunto, inválido & Os dois apontaram \codigo{@} e \codigo{\#} nas mesmas l
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\begin{relfig}
+\includegraphics[width=0.52\linewidth]{imagens/scanner-flex-invalido.png}
+\legenda{Trecho final da execução do Flex. O scanner aponta \codigo{@} na linha 4 e o comentário sem fechamento na linha 5.}
+\end{relfig}
 
 Foi a versão de \pasta{scanner-flex}{Flex} que reaproveitamos no item 2. A regra de cada token já estava escrita. O que mudou depois foi a forma de entregar esse token ao parser.
 
@@ -778,7 +801,8 @@ Na expressão inválida, a pilha seleciona a linha $T$ e o próximo token seleci
 
 Nos dois casos aceitos, redesenhamos a árvore completa a partir da saída do programa. Os ramos aparecem na mesma ordem das produções. As folhas sombreadas são tokens e as folhas $\varepsilon$ correspondem às produções vazias.
 
-\textbf{EX1. Operações e parênteses}\par
+\textbf{EX1. Operações e parênteses}\hfill
+\saidaexemplo{parser-expressoes}{EX1_OUT_operacoes-parenteses.txt}\par
 Entrada: \verb|2.0 + 3.5 * (4 - 1)|. O produto fica dentro do segundo termo da soma, e o parêntese abre uma nova expressão. O scanner conserva os lexemas \codigo{2.0} e \codigo{3.5} nos tokens das colunas 1 e 7.
 \begin{relfig}
 \begin{tikzpicture}[x=0.94cm,y=0.58cm,arvore]
@@ -867,7 +891,8 @@ Entrada: \verb|2.0 + 3.5 * (4 - 1)|. O produto fica dentro do segundo termo da s
 \end{relfig}
 
 \clearpage
-\textbf{EX2. Potenciação e divisão}\par
+\textbf{EX2. Potenciação e divisão}\hfill
+\saidaexemplo{parser-expressoes}{EX2_OUT_potencia-divisao.txt}\par
 Entrada: \verb|2 ^ 3 ^ 2 / 4.5 - (7.0 + 1)|. O ramo da segunda potência fica dentro do $F$ aberto pela primeira, seguindo a recursão à direita da gramática. A divisão aparece em $T'$.
 \begin{relfig}
 \begin{tikzpicture}[x=0.94cm,y=0.58cm,arvore]
@@ -971,7 +996,8 @@ Entrada: \verb|2 ^ 3 ^ 2 / 4.5 - (7.0 + 1)|. O ramo da segunda potência fica de
 \legenda{Árvore completa do EX2. Resultado da execução: \codigo{EXPRESSAO VALIDA}.}
 \end{relfig}
 
-\textbf{EX3. Operador depois da soma}\par
+\textbf{EX3. Operador depois da soma}\hfill
+\saidaexemplo{parser-expressoes}{EX3_OUT_erro-sintatico.txt}\par
 Entrada: \verb|2.0 + * 3.0|. O parser rejeita a expressão na coluna 7.
 \begin{lstlisting}
 Erro sintatico na linha 1, coluna 7: recebido '*' (*).
@@ -1080,7 +1106,8 @@ Nas duas entradas maiores, as mesmas regras de declaração aparecem junto com a
 Os dois programas aceitos aparecem abaixo com seus arquivos de entrada completos. Das árvores, mantivemos os ramos que ajudam a acompanhar cada caso. Nas transcrições, \codigo{[...]} marca onde omitimos ramos e recuamos os trechos para facilitar a leitura.
 
 \noindent\begin{minipage}[t]{0.48\linewidth}
-\textbf{EX1. Funções e vetores}
+\textbf{EX1. Funções e vetores}\hfill
+\saidaexemplo{parser-c-minus}{EX1_OUT_funcoes-vetores.txt}\par
 \begin{lstlisting}
 /* Funcoes, vetores e chamadas. */
 int soma(int a, int b)
@@ -1113,7 +1140,8 @@ Resultado: CODIGO VALIDO.
 \end{lstlisting}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
-\textbf{EX2. Condições e retorno}
+\textbf{EX2. Condições e retorno}\hfill
+\saidaexemplo{parser-c-minus}{EX2_OUT_condicoes-retorno.txt}\par
 \begin{lstlisting}
 /* Comparacoes, if/else, atribuicao e retorno. */
 int maior(int x, int y)
@@ -1148,7 +1176,8 @@ Resultado: CODIGO VALIDO.
 \end{minipage}
 
 \clearpage
-\textbf{EX3. Declaração incompleta}\par
+\textbf{EX3. Declaração incompleta}\hfill
+\saidaexemplo{parser-c-minus}{EX3_OUT_erro-sintatico.txt}\par
 A linha \codigo{int valor} ficou sem ponto e vírgula. O próximo \codigo{valor}, na linha 5, é o primeiro token que o parser não consegue encaixar na declaração.
 \begin{lstlisting}
 /* Falta um ponto e virgula apos a declaracao. */
@@ -1166,7 +1195,7 @@ Resultado: CODIGO INVALIDO.
 
 \section{Como reproduzir as execuções}
 
-O Bison 2.3 do sistema não aceitou as diretivas de diagnóstico. Compilamos com o GNU Bison 3.8.2. Se houver mais de uma versão instalada, podemos indicar o executável no Makefile do item 2 com \lstinline|BISON=/caminho/para/bison|. Usamos os comandos abaixo na raiz do repositório.
+Para reproduzir as execuções, usamos os comandos abaixo na raiz do repositório. O item 2 usa Flex e GNU Bison. Se precisar indicar o executável do Bison, passe \lstinline|BISON=/caminho/para/bison| ao \codigo{make}.
 
 \begin{lstlisting}
 make -C parser-expressoes
