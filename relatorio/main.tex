@@ -5,6 +5,7 @@
 \usepackage{newtxtext,newtxmath}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{fancyhdr}
+\usepackage{graphicx}
 \usepackage{pdfpages}
 \usepackage{pdflscape}
 \usepackage{tikz}
@@ -49,7 +50,9 @@ Na primeira entrega, construímos o scanner de C-. Na segunda, começamos com um
 \end{minipage}
 \end{titlepage}
 
-\includepdf[pages=-]{\pastarelatorio relatorio-lexico.pdf}
+% A última página da entrega de setembro trata do uso de IA.
+% Essa nota foi reunida com a da etapa sintática ao fim deste relatório.
+\includepdf[pages=1-22]{\pastarelatorio relatorio-lexico.pdf}
 
 \section*{Item 1. Análise de expressões}
 
@@ -73,5 +76,6 @@ As capturas no fim da resolução registram a entrada, os passos e a saída de c
 \includepdf[pages=-]{\pastarepo parser-expressoes/gramatica/1b/analise-ll1.pdf}
 
 \input{\pastarelatorio item-2}
+\input{\pastarelatorio encerramento}
 
 \end{document}
