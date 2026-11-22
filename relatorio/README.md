@@ -1,5 +1,7 @@
 # Relatório do trabalho de compiladores
 
-O PDF inclui o relatório léxico da primeira entrega, o anexo LL(1) e as execuções de C- com Flex e Bison. [Relatório completo](relatorio-compiladores.pdf)
+O relatório reúne a etapa léxica, a análise de expressões com LL(1) e a análise de C- com Flex e Bison. [Relatório completo](relatorio-compiladores.pdf)
 
-Para recompilar, execute `latexmk -pdf main.tex` nesta pasta. O documento lê o PDF da questão 1 em `parser-expressoes/` e os arquivos de entrada e saída em `parser-c-minus/`. Para editar no Overleaf, importe o repositório mantendo a estrutura de pastas e selecione `relatorio/main.tex` como documento principal.
+O [fonte do relatório](relatorio-overleaf.tex) é um arquivo LaTeX independente. Para editar no Overleaf, envie esse arquivo para um projeto novo, selecione-o como documento principal e compile com pdfLaTeX. Para compilar localmente, execute `latexmk -pdf relatorio-overleaf.tex` nesta pasta.
+
+As saídas completas estão em [exemplos de expressões](../parser-expressoes/exemplos/saida/) e [exemplos de C-](../parser-c-minus/exemplos/saida/).
