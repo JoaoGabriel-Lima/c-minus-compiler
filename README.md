@@ -406,7 +406,9 @@ O [fonte do desenho em LaTeX](parser-expressoes/imagens/erro-na-tabela.tex) pode
 
 Partimos do scanner Flex da primeira entrega. Antes, cada regra imprimia o nome do token e o lexema. Na versão integrada, a mesma regra devolve o token para o Bison, junto com o nó que representa seu lexema na árvore. Também guardamos a coluna, além da linha, para indicar onde foi encontrado um erro. [Scanner adaptado](parser-c-minus/src/scanner.l)
 
-No Bison, usamos as produções da BNF e montamos a árvore a cada redução. No caso de dois `if` aninhados, ligamos o `else` ao `if` mais próximo. Para reproduzir as execuções abaixo, usamos GNU Bison 3.8, Flex, um compilador C e `make`. [Gramática e detalhes da compilação](parser-c-minus/README.md)
+No Bison, usamos as produções da BNF e montamos a árvore a cada redução. No caso de dois `if` aninhados, ligamos o `else` ao `if` mais próximo. Para reproduzir as execuções abaixo, usamos GNU Bison 3.8, Flex, um compilador C e `make`. [Gramática](parser-c-minus/src/parser.y)
+
+No macOS, o `bison` do sistema é a versão 2.3. Nesse caso, instalamos o 3.8 com `brew install bison` e compilamos com `make -C parser-c-minus BISON=/opt/homebrew/opt/bison/bin/bison`.
 
 ```bash
 make -C parser-c-minus
@@ -421,7 +423,7 @@ No EX3, falta `;` depois de `int valor`. O próximo `valor`, na linha 5, é o po
 
 ## Análise semântica e geração de código MIPS
 
-Sobre a árvore do Bison, a análise semântica monta a tabela de símbolos (pilha de escopos) e verifica declarações, escopos e tipos. Se o programa não tiver erros, o gerador produz código MIPS em `.txt`, que roda no simulador MARS. Detalhes, opções e a lista completa de exemplos estão no [README do compilador](parser-c-minus/README.md).
+Sobre a árvore do Bison, a análise semântica monta a tabela de símbolos (pilha de escopos) e verifica declarações, escopos e tipos. Se o programa não tiver erros, o gerador produz código MIPS em `.txt`, que roda no simulador MARS. Os programas de teste estão em [exemplos/entrada](parser-c-minus/exemplos/entrada/) e as saídas, junto com os arquivos MIPS, em [exemplos/saida](parser-c-minus/exemplos/saida/).
 
 ```bash
 make -C parser-c-minus
@@ -434,6 +436,92 @@ make teste-mips
 
 ## Uso de IA
 
-Na etapa léxica, nos reunimos para discutir a implementação dos scanners e a construção e minimização dos autômatos. Usamos o Gemini para entender a estrutura do Flex e ajustar os Makefiles dessa etapa.
+Usamos ferramentas de inteligência artificial para tirar dúvidas de estudo e revisar trechos do código, mantendo com o grupo as decisões de projeto e a implementação:
 
-Na etapa sintática, nos reunimos para discutir a implementação dos analisadores e como mostrar os exemplos.
+- **Gemini:** utilizado para entendimento de conceitos e ferramentas em todas as fases, incluindo autômatos e minimização, estados exclusivos do Flex, transformação LL(1), diretivas do GNU Bison, tabela de símbolos por escopo e convenção de registradores do MIPS no MARS.
+- **ChatGPT (GPT-6.2) e Codex (GPT-6.2 Terra):** utilizados para revisar trechos específicos de código já escritos pelo grupo, conferir liberação de memória, testar casos de borda no tratamento de erros, ajustar Makefiles e revisar o texto do relatório em LaTeX.
+
+### Prompts da análise léxica
+
+**Prompt 1: Palavras reservadas e minimização do AFD (Gemini)**
+
+```text
+No scanner manual de C-, vale mais criar estados separados para int e void no
+AFN ou reconhecer tudo como ID e testar depois? E na minimizacao do AFD, posso
+separar os estados finais pelo token que cada um produz?
+```
+
+**Prompt 2: Revisão do scanner manual e Makefile (ChatGPT / GPT-6.2)**
+
+```text
+Revise o scanner-manual/scanner/src/scanner.c e o Makefile. Confere se o
+ungetc esta devolvendo certo o delimitador de ID e NUM e se o contador de
+linha nao perde nenhuma quebra.
+```
+
+**Prompt 3: Comentários e posição no Flex (Gemini)**
+
+```text
+Como faco no Flex para ignorar comentarios /* ... */ de varias linhas e
+mostrar a linha e coluna de onde ele comecou se o arquivo acabar sem fechar?
+```
+
+### Prompts da análise sintática
+
+**Prompt 4: Transformação da gramática de expressões (Gemini)**
+
+```text
+Na gramatica de expressoes com potencia ^ associativa a direita, como tirar a
+recursao a esquerda de E e T e fatorar F -> P ^ F | P sem perder a
+associatividade do ^?
+```
+
+**Prompt 5: Revisão de decimais no léxico de expressões (Codex / GPT-6.2 Terra)**
+
+```text
+Da uma olhada na funcao tokenize de parser-expressoes/src/lexer.c. Ve se
+numeros como 3.5 passam direito e se entradas quebradas tipo "3." dao erro na
+coluna certa.
+```
+
+**Prompt 6: Revisão do parser LL(1) (Codex / GPT-6.2 Terra)**
+
+```text
+Revise o parser-expressoes/src/parser.c. Confere se a ordem em que eu empilho
+os simbolos da producao esta certa e se falta dar free em algum no quando da
+erro sintatico.
+```
+
+**Prompt 7: Conflito do if/else e árvore no Bison (Gemini)**
+
+```text
+No GNU Bison, como resolver o conflito shift/reduce do if/else da BNF de C-
+para ligar o else ao if mais proximo, e qual e um jeito simples de montar a
+arvore com numero variavel de filhos em C?
+```
+
+**Prompt 8: Revisão do Bison e Makefile no macOS (ChatGPT / GPT-6.2)**
+
+```text
+O make deu erro na regra "&:" no macOS e o bison do sistema nao reconhece
+"%define parse.error detailed". Tambem quero liberar os nos da arvore em
+yylval se o parse falhar. O que preciso ajustar no Makefile e no parser.y?
+```
+
+### Prompts da análise semântica e geração de código MIPS
+
+**Prompt 9: Tabela de símbolos e verificação de tipos (Gemini)**
+
+```text
+Em C-Minus, qual e o jeito mais simples de organizar a tabela de simbolos com
+escopo global e local para inserir, verificar e remover identificadores em
+blocos aninhados?
+```
+
+**Prompt 10: Convenção MIPS para o simulador MARS (Gemini)**
+
+```text
+Para gerar codigo MIPS em .txt e rodar no MARS, como estruturar as secoes
+.data e .text e quais registradores ($t, $a, $v, $sp, $ra) usar em chamadas
+de funcao e vetores?
+```
