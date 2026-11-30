@@ -29,7 +29,8 @@ parser-expressoes/build/
 # Analisador sintatico de C-Minus (Item 2, Bison + Flex)
 parser-c-minus/analisador
 parser-c-minus/analisador.exe
-parser-c-minus/bin/
+parser-c-minus/bin/*
+!parser-c-minus/bin/analisador
 parser-c-minus/build/
 parser-c-minus/*.o
 parser-c-minus/parser.tab.c

@@ -423,7 +423,9 @@ No EX3, falta `;` depois de `int valor`. O próximo `valor`, na linha 5, é o po
 
 ## Análise semântica e geração de código MIPS
 
-Sobre a árvore do Bison, a análise semântica monta a tabela de símbolos (pilha de escopos) e verifica declarações, escopos e tipos. Se o programa não tiver erros, o gerador produz código MIPS em `.txt`, que roda no simulador MARS. Os programas de teste estão em [exemplos/entrada](parser-c-minus/exemplos/entrada/) e as saídas, junto com os arquivos MIPS, em [exemplos/saida](parser-c-minus/exemplos/saida/).
+Sobre a árvore do Bison, a análise semântica monta a tabela de símbolos (pilha de escopos) e verifica declarações, escopos e tipos. Se o programa não tiver erros, o gerador produz código MIPS em `.txt`, que roda no simulador MARS. O executável já compilado para macOS (Apple Silicon) está em [parser-c-minus/bin/analisador](parser-c-minus/bin/analisador). Em Linux ou Windows, basta compilar com `make` ou `build.bat`.
+
+Os programas de teste estão em [exemplos/entrada](parser-c-minus/exemplos/entrada/) e as saídas, junto com os arquivos MIPS, em [exemplos/saida](parser-c-minus/exemplos/saida/).
 
 ```bash
 make -C parser-c-minus
