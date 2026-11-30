@@ -1,0 +1,27 @@
+\begin{tikzpicture}[
+  bloco/.style={draw=tinta,rounded corners=2pt,fill=codebg,
+                align=center,minimum height=1.05cm,minimum width=2.45cm,font=\footnotesize},
+  errobox/.style={draw=tinta,dashed,rounded corners=2pt,fill=white,
+                  align=center,minimum height=0.8cm,minimum width=11.4cm,font=\footnotesize},
+  fluxo/.style={-{Stealth[length=2mm]},semithick,draw=tinta},
+  erroseta/.style={-{Stealth[length=1.8mm]},dashed,draw=tinta},
+  node distance=0.55cm
+]
+\node[bloco] (fonte) {Código C-\\(\texttt{.cm})};
+\node[bloco,right=of fonte] (lex) {Análise Léxica\\(Flex)};
+\node[bloco,right=of lex] (sint) {Análise Sintática\\(GNU Bison)};
+\node[bloco,right=of sint] (sem) {Análise Semântica\\(Escopo e Tipos)};
+\node[bloco,right=of sem] (mips) {Geração MIPS\\(\texttt{.txt})};
+
+\draw[fluxo] (fonte) -- (lex);
+\draw[fluxo] (lex) -- (sint);
+\draw[fluxo] (sint) -- (sem);
+\draw[fluxo] (sem) -- (mips);
+
+\node[errobox,below=0.85cm of sint,xshift=1.5cm] (erros) {Módulo de Tratamento de Erros (linha, coluna, tipo do erro e diagnóstico ao usuário)};
+
+\draw[erroseta] (lex.south) -- (lex.south |- erros.north);
+\draw[erroseta] (sint.south) -- (sint.south |- erros.north);
+\draw[erroseta] (sem.south) -- (sem.south |- erros.north);
+\draw[erroseta] (mips.south) -- (mips.south |- erros.north);
+\end{tikzpicture}

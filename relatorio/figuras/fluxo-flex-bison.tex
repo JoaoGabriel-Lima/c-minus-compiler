@@ -1,0 +1,15 @@
+\begin{tikzpicture}[
+  bloco/.style={draw=tinta,rounded corners=2pt,fill=codebg,
+                align=center,minimum height=1.05cm,minimum width=2.7cm},
+  fluxo/.style={-{Stealth[length=2mm]},semithick,draw=tinta},
+  node distance=0.72cm,
+  every node/.style={font=\small}
+]
+\node[bloco] (fonte) {Código C-};
+\node[bloco,right=of fonte] (scanner) {Scanner Flex};
+\node[bloco,right=of scanner] (parser) {Parser Bison};
+\node[bloco,right=of parser] (saida) {Árvore ou\\diagnóstico};
+\draw[fluxo] (fonte) -- (scanner);
+\draw[fluxo] (scanner) -- (parser);
+\draw[fluxo] (parser) -- (saida);
+\end{tikzpicture}

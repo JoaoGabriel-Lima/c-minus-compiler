@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1cm,y=1cm,arvore]
+\node[regraarvore] (call) at (0,0) {\codigo{call}};
+\node[folha] (soma) at (-3.2,-1.15) {\codigo{ID: soma}};
+\node[folha] (abre) at (-1.35,-1.15) {\codigo{(}};
+\node[regraarvore] (args) at (0.25,-1.15) {\codigo{args}};
+\node[folha] (fecha) at (1.85,-1.15) {\codigo{)}};
+\node[regraarvore] (sel) at (0,-2.25) {\codigo{selection-stmt}};
+\node[folha] (if) at (-5.15,-3.4) {\codigo{if}};
+\node[folha] (ab) at (-3.85,-3.4) {\codigo{(}};
+\node[regraarvore] (cond) at (-2.25,-3.4) {\codigo{expression}};
+\node[folha] (fc) at (-0.65,-3.4) {\codigo{)}};
+\node[regraarvore] (then) at (1.1,-3.4) {\codigo{statement}};
+\node[folha] (else) at (2.95,-3.4) {\codigo{else}};
+\node[regraarvore] (other) at (4.9,-3.4) {\codigo{statement}};
+\path[linhaarvore] (call) edge (soma) edge (abre) edge (args) edge (fecha)
+    (sel) edge (if) edge (ab) edge (cond) edge (fc) edge (then) edge (else) edge (other);
+\end{tikzpicture}

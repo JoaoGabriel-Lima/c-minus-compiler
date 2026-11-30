@@ -1,79 +1,1147 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[brazil]{babel}
-\usepackage{newtxtext,newtxmath}
+\usepackage[brazilian]{babel}
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{fancyhdr}
 \usepackage{graphicx}
-\usepackage{pdfpages}
-\usepackage{pdflscape}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{tikz}
-\usepackage{verbatim}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
 
+\setlength{\emergencystretch}{2em}
+\sloppy
+\setlength{\parskip}{0.45em}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
-\setlength{\headheight}{15pt}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small Compiladores}
-\fancyhead[R]{\small Análise Sintática}
-\fancyfoot[C]{\small\thepage}
 
-\IfFileExists{item-2.tex}{
-    \newcommand{\pastarelatorio}{}
-    \newcommand{\pastarepo}{../}
-}{
-    \newcommand{\pastarelatorio}{relatorio/}
-    \newcommand{\pastarepo}{}
+\definecolor{tinta}{HTML}{193750}
+\definecolor{codebg}{RGB}{246,248,250}
+\definecolor{codeframe}{RGB}{210,215,220}
+
+\tikzset{
+  estado/.style={circle,draw=tinta,minimum size=8.2mm,inner sep=0pt},
+  final/.style={estado,double},
+  seta/.style={-{Stealth[length=2mm]},semithick,draw=tinta},
+  arvore/.style={every node/.style={font=\small}},
+  ramo/.style={circle,draw=tinta,minimum size=5.8mm,inner sep=0pt},
+  folha/.style={draw=tinta,rounded corners=1.5pt,fill=codebg,inner sep=2pt},
+  vazioarvore/.style={text=tinta,inner sep=2pt},
+  regraarvore/.style={draw=tinta,rounded corners=1.5pt,inner sep=3pt},
+  linhaarvore/.style={draw=tinta,thin},
+  initial text=início
+}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.7em,
+  belowskip=0.7em,
+  literate=
+    {á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1
+    {é}{{\'e}}1 {ê}{{\^e}}1
+    {í}{{\'i}}1
+    {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1
+    {ú}{{\'u}}1
+    {ç}{{\c{c}}}1
+    {Á}{{\'A}}1 {Ã}{{\~A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ç}{{\c{C}}}1
+}
+
+\newcommand{\codigo}[1]{\texttt{#1}}
+\newcommand{\vazio}{\emptyset}
+\newcommand{\num}{\textbf{num}}
+\newcommand{\pot}{\mathbin{\text{\ttfamily\char94}}}
+\newcommand{\fim}{\textnormal{\$}}
+\newcommand{\erro}{\textit{erro}}
+
+\newcommand{\repo}{https://github.com/JoaoGabriel-Lima/c-minus-compiler}
+\newcommand{\pasta}[2]{\href{\repo/tree/main/#1}{#2}}
+\newcommand{\arquivo}[2]{\href{\repo/blob/main/#1}{#2}}
+\newcommand{\saidaexemplo}[2]{%
+  \arquivo{#1/exemplos/saida/#2}{\textcolor{tinta}{\small\underline{Arquivo no GitHub}}}}
+
+\newcommand{\evidencia}[4][.38]{%
+  \IfFileExists{imagens/#2}{%
+    \begin{figure}[H]
+      \centering
+      \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{imagens/#2}
+      \caption{#3}\label{#4}
+    \end{figure}
+  }{}%
+}
+
+\newcommand{\diagrama}[3]{%
+  \begin{figure}[H]
+    \centering
+    \input{figuras/#1}
+    \caption{#2}\label{#3}
+  \end{figure}
+}
+
+\hypersetup{
+  pdftitle={Relatório Final: Compilador Simplificado para C-Minus},
+  pdfauthor={João Gabriel Lima Marinho, Júlia dos Santos Spezani e Lucas Miranda}
 }
 
 \begin{document}
 
-\begin{titlepage}
-\centering
-{\large Universidade Federal Fluminense\par}
-{\large TCC00289 · Compiladores · 2026.2\par}
-\vfill
-{\LARGE\bfseries Relatório do trabalho de compiladores\par}
-\vspace{10pt}
-{\Large Análise léxica e análise sintática\par}
-\vfill
-João Gabriel Lima Marinho\par
-Júlia dos Santos Spezani\par
+\begin{center}
+\IfFileExists{imagens/logo-uff.png}{\includegraphics[height=2.4cm,keepaspectratio]{imagens/logo-uff.png}\par\medskip}{}
+{\LARGE \textbf{Relatório Final: Compilador Simplificado para C-Minus}\par}
+\medskip
+TCC00289 -- COMPILADORES -- 2026.2\\
+Universidade Federal Fluminense (UFF)\\
+Professora: Flavia Cristina Bernardini\par
+\medskip
+\textbf{Por:}\\
+João Gabriel Lima Marinho\\
+Júlia dos Santos Spezani\\
 Lucas Miranda\par
-\vspace{12pt}
-Professora Flavia Cristina Bernardini\par
-\vfill
-\begin{minipage}{0.8\textwidth}
-Na primeira entrega, construímos o scanner de C-. Na segunda, começamos com um analisador LL(1) para expressões e depois adaptamos o scanner de C- para trabalhar com o Bison. Reunimos aqui o relatório da primeira entrega, a resolução e as execuções do item 1 e a integração do item 2.
-\end{minipage}
-\end{titlepage}
+\smallskip
+{\small Repositório: \href{\repo}{\texttt{github.com/JoaoGabriel-Lima/c-minus-compiler}}\par}
+\end{center}
 
-\includepdf[pages=1-22]{\pastarelatorio relatorio-lexico.pdf}
+\medskip
 
-\section*{Item 1. Análise de expressões}
+% ============================================================================
+\section{Introdução e Objetivo}
+% ============================================================================
 
-Escrevemos o léxico e o sintático em C. Separamos os dois porque o sintático consulta a tabela pelo tipo do token, enquanto a saída usa também o lexema e a posição na entrada. A pilha guarda os símbolos que ainda precisam ser analisados. A cada produção, acrescentamos os filhos na ordem da gramática e empilhamos os símbolos em ordem inversa para ler primeiro o da esquerda.
+Este relatório apresenta o desenvolvimento do compilador simplificado 
+para a linguagem C-Minus (C-) na disciplina de Compiladores. O projeto 
+foi desenvolvido em etapas: análise léxica, análise sintática, análise 
+semântica e geração de código MIPS, com tratamento de erros ao longo 
+do processo de compilação.
 
-A gramática inicial de expressões tem recursão à esquerda em \texttt{E} e \texttt{T}. Em \texttt{F}, as alternativas têm o prefixo \texttt{P} em comum. A resolução a seguir mostra como tratamos esses dois casos antes de construir a tabela. Na demonstração inválida, um operador reconhecido pelo léxico cai numa célula de erro do sintático.
+A gramática de C- é especificada em BNF por 29 regras que abrangem 
+declarações de variáveis, vetores e funções, blocos, estruturas 
+condicionais (\codigo{if}/\codigo{else}), laços (\codigo{while}), 
+chamadas de funções, retornos e expressões.
 
-Seguimos a análise descendente dos slides 4a. A transformação da gramática está nas páginas 95 a 98 e 146 a 147. A tabela LL(1) e o formato da simulação com pilha, entrada e ação aparecem nas páginas 181 a 185 e 129 a 132, respectivamente.
+O compilador foi desenvolvido em C. Nas entregas intermediárias, 
+implementamos um analisador léxico manual, um analisador léxico 
+utilizando Flex e um analisador sintático LL(1) manual para expressões 
+matemáticas. No compilador de C-, utilizamos Flex para a análise 
+léxica e GNU Bison para a análise sintática.
 
-\subsection*{Entradas usadas no item 1}
+Mantivemos as entregas intermediárias em pastas separadas no GitHub:
+\begin{enumerate}
+  \item \pasta{scanner-manual}{\codigo{scanner-manual/}}: construção manual de AFN, AFD, minimização e scanner em C para um subconjunto de declarações de C-.
+  \item \pasta{scanner-flex}{\codigo{scanner-flex/}}: scanner gerado com Flex para o vocabulário completo da BNF de C-.
+  \item \pasta{parser-expressoes}{\codigo{parser-expressoes/}}: analisador léxico e sintático LL(1) manual em C para expressões matemáticas.
+  \item \pasta{parser-c-minus}{\codigo{parser-c-minus/}}: núcleo do compilador de C-, integrando scanner Flex, parser GNU Bison, construção da árvore sintática, tratamento de erros e extensão para análise semântica e geração de código MIPS.
+\end{enumerate}
+
+A Figura~\ref{fig:fluxo-compilador} mostra o fluxo geral do compilador de C- e o tratamento de erros ligado a todas as fases.
+
+\diagrama{fluxo-compilador}{Arquitetura geral do compilador simplificado para C-Minus e tratamento de erros ligado a todas as fases.}{fig:fluxo-compilador}
+
+% ============================================================================
+\section{Divisão de Tarefas, Colaboração e Encontros Síncronos}
+\label{sec:colaboracao}
+% ============================================================================
+
+O grupo usou um repositório no GitHub (\href{\repo}{\codigo{c-minus-compiler}}). Em cada etapa, primeiro definimos juntos o escopo, como os arquivos iam se conectar e o formato das saídas. Depois dividimos o código, a documentação e os testes, revisando os commits antes de passar para a próxima parte.
+
+A Tabela~\ref{tab:divisao} apresenta as atividades realizadas
+por cada integrante nas diferentes etapas do trabalho.
+
+\begin{table}[H]
+\centering
+\caption{Divisão de tarefas entre os integrantes do grupo.}
+\label{tab:divisao}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Integrante} & \textbf{Análise Léxica} & \textbf{Análise Sintática} & \textbf{Semântica, MIPS e Integração} \\
+\midrule
+João & Conversão AFN para AFD e minimização no papel. Implementação do scanner manual em C e do scanner Flex completo. Comparação entre os dois scanners. & Implementação completa do léxico e do parser LL(1) de expressões em C. Integração do parser de C-, ajustes de compilação, diagnósticos de erro e consolidação do relatório. & Dobra de constantes, divisão por zero, testes do código MIPS, revisão da semântica e do gerador e relatório final. \\
+\addlinespace
+Júlia & Desenho dos AFNs no papel, revisão da minimização do AFD e documentação dos scanners no repositório. & Transformação da gramática de expressões, cálculo de Primeiro e Sequência, construção da tabela LL(1) e documentação das execuções. & Tabela de símbolos, verificação de escopos e tipos, módulo de erros e gerador de código MIPS. \\
+\addlinespace
+Lucas & Transcrição do AFD e da minimização para o LaTeX, revisão dos AFNs e preparação dos testes válidos e inválidos dos dois scanners. & Preparação dos exemplos e saídas do item 1. Adaptação do scanner Flex, escrita da gramática de C- no GNU Bison, módulo de árvore e exemplos de C-. & Exemplos de teste da análise semântica e execução do código MIPS no MARS. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cada parte foi enviada em commits separados para facilitar a revisão. A Tabela~\ref{tab:commits} resume o histórico do repositório.
+
+\begin{table}[H]
+\centering
+\caption{Principais marcos no histórico de commits do repositório.}
+\label{tab:commits}
+\small
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+\textbf{Commit} & \textbf{Data} & \textbf{Autor} & \textbf{Descrição} \\
+\midrule
+\codigo{63b8ba4} & 05/09/2026 & João & Estrutura inicial, BNF de C- e expressões regulares. \\
+\codigo{28fc762} & 07/09/2026 & Júlia & Construção e documentação dos AFNs do subconjunto. \\
+\codigo{eaafe28} & 10/09/2026 & Lucas & Conversão do AFN para AFD e tabelas de transição. \\
+\codigo{bdb3d93} & 14/09/2026 & Júlia & Minimização do AFD de nove para sete estados. \\
+\codigo{3009782} & 15/09/2026 & João & Implementação do scanner manual em C. \\
+\codigo{8ddb012} & 16/09/2026 & Lucas & Exemplos válidos e inválidos do scanner manual. \\
+\codigo{2312602} & 16/09/2026 & João & Implementação do scanner completo em Flex. \\
+\codigo{74bbcc1} & 17/09/2026 & Lucas & Exemplos e saídas do scanner Flex completo. \\
+\codigo{5cb10d9} & 21/09/2026 & João & Comparação das saídas dos dois scanners no subconjunto. \\
+\codigo{78cdc0a} a \codigo{a9a272c} & 04 a 11/10 & Júlia & Transformações da gramática, Primeiro, Sequência e tabela LL(1). \\
+\codigo{2a84b41} a \codigo{8025527} & 15 a 30/10 & João & Léxico, tabela LL(1), rastreio com pilha, árvore e erros do item 1. \\
+\codigo{971d179} a \codigo{e826cd8} & 05 a 12/11 & Lucas & Casos de teste válidos e com erro sintático do item 1. \\
+\codigo{1ff81d7} & 19/11/2026 & Júlia & Documentação da execução e diagramas do analisador LL(1). \\
+\codigo{0c5ceb8} & 20/11/2026 & Lucas & Padronização de \codigo{src/}, \codigo{build/} e \codigo{bin/} nos componentes. \\
+\codigo{c9ee1fb} a \codigo{79f81e6} & 20/11/2026 & Lucas & Integração Flex + GNU Bison para C-, árvore e exemplos. \\
+\codigo{a099eaa} & 20/11/2026 & João & Correção de compilação, \codigo{parse.lac full} e \codigo{\%destructor}. \\
+\codigo{fd5da28} & 22/11/2026 & João & Consolidação do relatório intermediário e capturas. \\
+\codigo{499ef32} & 29/11/2026 & Júlia & Modelo inicial da análise semântica. \\
+\codigo{7d024b3} & 29/11/2026 & Júlia & Semântica e gerador MIPS integrados ao compilador de C-. \\
+\codigo{7ed5825} a \codigo{a743e0f} & 30/11/2026 & João & Dobra de constantes, testes do MIPS e exemplos finais. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Encontros síncronos e evidências de colaboração}
+
+Além do trabalho pelo GitHub, o grupo fez encontros síncronos entre 
+uma etapa e outra. Na etapa léxica, nos reunimos para escolher o 
+recorte das regras 1 a 5 da BNF e conferir os autômatos no papel 
+antes de escrever o scanner manual. Na etapa sintática, fizemos 
+encontros para alinhar a numeração das 13 produções da tabela LL(1) 
+com o código em C e depois para testar a integração entre Flex e 
+Bison em máquinas diferentes. Na etapa final, combinamos novos 
+encontros para fechar as regras da análise semântica e o formato 
+do código MIPS gerado.
+
+As Figuras~\ref{fig:contribuicoes} e~\ref{fig:commits} registram a 
+distribuição de contribuições e o histórico de commits no 
+repositório do GitHub.
+
+Cabe ressaltar que Lucas participou do desenvolvimento do projeto 
+desde as etapas iniciais. Entretanto, suas contribuições anteriores 
+ao mês de novembro não aparecem no gráfico de contribuições, pois 
+foram realizadas por meio de outra conta do GitHub, que foi suspensa 
+no decorrer do trabalho. Com isso, o integrante precisou criar uma 
+nova conta para dar continuidade às suas atividades. Portanto, o 
+gráfico não representa a totalidade de suas contribuições ao projeto.
+
+\evidencia[.44]{contribuicoes-github.png}
+{Resumo de contribuições dos integrantes no repositório do GitHub.}
+{fig:contribuicoes}
+
+\evidencia[.44]{historico-commits-github.png}
+{Histórico de commits do repositório no GitHub durante o desenvolvimento.}
+{fig:commits}
+
+% ============================================================================
+\section{Ferramentas e Organização do Repositório}
+\label{sec:ferramentas}
+% ============================================================================
 
 \begin{itemize}
-    \item EX1, operações e parênteses. \verb|2.0 + 3.5 * (4 - 1)|
-    \item EX2, potenciação e divisão. \verb|2 ^ 3 ^ 2 / 4.5 - (7.0 + 1)|
-    \item EX3, erro sintático após a soma. \verb|2.0 + * 3.0|
+  \item Linguagem C (padrão C11, compilado com \codigo{gcc}) para implementar o scanner manual, o analisador LL(1), a estrutura da árvore sintática, o controle de erros e as etapas finais do compilador.
+  \item Flex para gerar o analisador léxico completo de C- a partir de expressões regulares.
+  \item GNU Bison (versão 3.8) para gerar o analisador sintático LALR(1) de C- integrado ao scanner Flex.
+  \item \codigo{make} para padronizar a compilação, geração de artefatos e execução dos testes em Linux, macOS e Windows.
+  \item Simulador MARS (\emph{MIPS Assembler and Runtime Simulator}) para carregar e executar os arquivos \codigo{.txt} gerados pela etapa de geração de código.
+  \item LaTeX e Overleaf para elaboração dos documentos técnicos e deste relatório.
+  \item Ferramentas de inteligência artificial (Gemini, ChatGPT e Codex) usadas para tirar dúvidas de estudo e revisar trechos do código (Seção~\ref{sec:ia}).
 \end{itemize}
 
-As capturas no fim da resolução registram a entrada, os passos e a saída de cada execução. Os arquivos completos estão em \texttt{parser-expressoes/exemplos/}.
+Todos os componentes executáveis seguem o mesmo padrão de pastas: código editável em \codigo{src/}, arquivos gerados pelo Flex, Bison ou compilador em \codigo{build/} e binários em \codigo{bin/}. A Tabela~\ref{tab:repo} resume a estrutura do repositório.
 
-\clearpage
-\includepdf[pages=-]{\pastarepo parser-expressoes/gramatica/1b/analise-ll1.pdf}
+\begin{table}[H]
+\centering
+\caption{Organização das pastas no repositório do projeto.}
+\label{tab:repo}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Diretório} & \textbf{Conteúdo e papel no projeto} \\
+\midrule
+\codigo{BNF/} & Especificação oficial \codigo{C-Syntax.pdf} com as 29 produções de C-. \\
+\codigo{scanner-manual/} & Documentação de AFN, AFD e minimização, além do scanner manual em C (item intermediário). \\
+\codigo{scanner-flex/} & Scanner autônomo gerado com Flex e testes de comparação com o scanner manual (item intermediário). \\
+\codigo{parser-expressoes/} & Léxico e parser LL(1) manual em C para expressões matemáticas e resolução formal (item intermediário). \\
+\codigo{parser-c-minus/} & Compilador de C- (Flex + GNU Bison, árvore sintática, análise semântica, geração MIPS e exemplos). \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\input{\pastarelatorio item-2}
-\input{\pastarelatorio encerramento}
+% ============================================================================
+\section{Atividades Realizadas}
+% ============================================================================
+
+\subsection{Análise Léxica}
+
+A análise léxica foi feita em duas partes. Primeiro construímos um scanner manual em C para um subconjunto da BNF, passando por todas as etapas formais (expressões regulares, AFN, conversão para AFD e minimização). Em seguida, usamos o Flex para cobrir todo o vocabulário de C- e comparamos os dois analisadores sobre o mesmo subconjunto.
+
+\subsubsection{Scanner manual de C-}
+
+Escolhemos as regras 1 a 5 da BNF de C-, deixando a regra 3 só com declarações de variáveis simples e vetores:
+\begin{lstlisting}
+program          -> declaration-list
+declaration-list -> declaration-list declaration | declaration
+declaration      -> var-declaration
+var-declaration  -> type-specifier ID ;
+                 | type-specifier ID [ NUM ] ;
+type-specifier   -> int | void
+\end{lstlisting}
+
+Para esse recorte, o scanner precisa reconhecer \codigo{int}, \codigo{void}, identificadores, números inteiros e os delimitadores \codigo{;}, \codigo{[} e \codigo{]}. A Tabela~\ref{tab:er-manual} apresenta as expressões regulares adotadas.
+
+\begin{table}[H]
+\centering
+\caption{Expressões regulares e regras léxicas do scanner manual.}
+\label{tab:er-manual}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Classe ou token} & \textbf{Expressão ou regra} \\
+\midrule
+Letra & \codigo{[a-zA-Z]} \\
+Dígito & \codigo{[0-9]} \\
+Identificador & $\textit{letra}\,\textit{letra}^{*}$ \\
+Número & $\textit{dígito}\,\textit{dígito}^{*}$ \\
+Reservadas & \codigo{int} ou \codigo{void}, verificado após ler o identificador completo \\
+Símbolos & \codigo{;}, \codigo{[} e \codigo{]} \\
+Branco & $(\text{espaço}\mid\text{tab}\mid\text{quebra de linha})^{+}$, descartado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Seguindo Louden (Seção 2.5.1), reconhecemos palavras reservadas pelo mesmo caminho dos identificadores. Só depois de ler todas as letras o scanner compara o lexema com \codigo{int} e \codigo{void}. Assim, \codigo{inteiro} continua sendo um único \codigo{ID}.
+
+A partir das expressões regulares, construímos um AFN para cada classe de token (Figuras~\ref{fig:afn-tokens} e~\ref{fig:afn-simbolos}) e unimos os seis autômatos a partir de um novo estado inicial $q_0$ com transições $\varepsilon$ (Figura~\ref{fig:afn-completo}).
+
+\diagrama{afn-tokens}{AFNs de identificadores e números.}{fig:afn-tokens}
+
+\diagrama{afn-simbolos}{AFNs do ponto e vírgula, dos colchetes e dos espaços em branco.}{fig:afn-simbolos}
+
+\diagrama{afn-completo}{União dos seis AFNs a partir do estado inicial $q_0$.}{fig:afn-completo}
+
+Para a conversão em AFD, agrupamos o alfabeto nas classes $L$ (letras), $D$ (dígitos), \codigo{;}, \codigo{[}, \codigo{]}, $B_r$ (espaço, tab ou quebra de linha) e $O$ (qualquer outro caractere). Calculamos o $\varepsilon$-fecho de cada estado (Tabela~\ref{tab:efecho}) e expandimos os conjuntos alcançáveis a partir de $A = \varepsilon\text{-fecho}(q_0)$ (Tabela~\ref{tab:movimentos-afd}).
+
+\begin{table}[H]
+\centering
+\caption{Cálculo do $\varepsilon$-fecho dos estados do AFN.}
+\label{tab:efecho}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Estado} & \textbf{$\varepsilon$-fecho} \\
+\midrule
+$q_0$ & $\{q_0,id_0,num_0,s_0,a_0,f_0,b_0\}$ \\
+$id_0$ & $\{id_0\}$ \\
+$id_1$ & $\{id_1,id_2,id_3,id_5\}$ \\
+$id_2$ & $\{id_2,id_3,id_5\}$ \\
+$id_3$ & $\{id_3\}$ \\
+$id_4$ & $\{id_3,id_4,id_5\}$ \\
+$id_5$ & $\{id_5\}$ \\
+$num_0$ & $\{num_0\}$ \\
+$num_1$ & $\{num_1,num_2,num_3,num_5\}$ \\
+$num_2$ & $\{num_2,num_3,num_5\}$ \\
+$num_3$ & $\{num_3\}$ \\
+$num_4$ & $\{num_3,num_4,num_5\}$ \\
+$num_5$ & $\{num_5\}$ \\
+$s_0,s_1,a_0,a_1,f_0,f_1,b_0,b_1$ & cada estado tem como fecho somente ele mesmo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Transições não vazias na construção de subconjuntos do AFD.}
+\label{tab:movimentos-afd}
+\small
+\begin{tabular}{@{}cccl@{}}
+\toprule
+\textbf{Origem} & \textbf{Classe} & $\operatorname{move}$ \textbf{no AFN} & \textbf{Destino após o fecho} \\
+\midrule
+$A$ & $L$ & $\{id_1\}$ & $B$ (novo) \\
+$A$ & $D$ & $\{num_1\}$ & $C$ (novo) \\
+$A$ & \codigo{;} & $\{s_1\}$ & $D$ (novo) \\
+$A$ & \codigo{[} & $\{a_1\}$ & $E$ (novo) \\
+$A$ & \codigo{]} & $\{f_1\}$ & $F$ (novo) \\
+$A$ & $B_r$ & $\{b_1\}$ & $G$ (novo) \\
+$B$ & $L$ & $\{id_4\}$ & $H$ (novo) \\
+$C$ & $D$ & $\{num_4\}$ & $I$ (novo) \\
+$G$ & $B_r$ & $\{b_1\}$ & $G$ (já encontrado) \\
+$H$ & $L$ & $\{id_4\}$ & $H$ (já encontrado) \\
+$I$ & $D$ & $\{num_4\}$ & $I$ (já encontrado) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os estados $D$, $E$ e $F$ não têm transições de saída, e $G$, $H$ e $I$ têm laço para si mesmos nas suas classes. A Tabela~\ref{tab:afd-transicoes} reúne os nove estados resultantes com suas saídas, e a Figura~\ref{fig:afd} ilustra o AFD obtido.
+
+\begin{table}[H]
+\centering
+\caption{Tabela de transições do AFD antes da minimização.}
+\label{tab:afd-transicoes}
+\small
+\begin{tabular}{@{}ccccccccl@{}}
+\toprule
+\textbf{Estado} & $L$ & $D$ & \codigo{;} & \codigo{[} & \codigo{]} & $B_r$ & $O$ & \textbf{Saída} \\
+\midrule
+$\rightarrow A$ & $B$ & $C$ & $D$ & $E$ & $F$ & $G$ & $\vazio$ & -- \\
+$*B$ & $H$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{ID} \\
+$*C$ & $\vazio$ & $I$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{NUM} \\
+$*D$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{PONTO\_VIRGULA} \\
+$*E$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{ABRE\_COLCHETE} \\
+$*F$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{FECHA\_COLCHETE} \\
+$*G$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $G$ & $\vazio$ & \codigo{BRANCO} \\
+$*H$ & $H$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{ID} \\
+$*I$ & $\vazio$ & $I$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{NUM} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{afd}{AFD obtido na conversão de subconjuntos. Transições vazias foram omitidas.}{fig:afd}
+
+Na minimização, a partição inicial separou o estado inicial dos estados finais e também distinguiu os estados finais pelo token produzido, evitando unir $D$, $E$ e $F$:
+\[
+\mathcal{P}_0 = \{\{A\}, \{B,H\}, \{C,I\}, \{D\}, \{E\}, \{F\}, \{G\}\}.
+\]
+
+Verificando todas as transições por coluna (Tabela~\ref{tab:minimizacao}), nenhum grupo precisou ser dividido. Assim, $\mathcal{P}_0$ já é a partição mínima, reduzindo o autômato de nove para sete estados ($M_0$ a $M_6$), conforme a Tabela~\ref{tab:afd-minimo} e a Figura~\ref{fig:afd-minimo}.
+
+\begin{table}[H]
+\centering
+\caption{Verificação da estabilidade da partição inicial $\mathcal{P}_0$.}
+\label{tab:minimizacao}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Grupo} & $L$ & $D$ & \codigo{;} & \codigo{[} & \codigo{]} & $B_r$ & $O$ \\
+\midrule
+$\{A\}$   & $\{B,H\}$ & $\{C,I\}$ & $\{D\}$ & $\{E\}$ & $\{F\}$ & $\{G\}$ & $\vazio$ \\
+$\{B,H\}$ & $\{B,H\}$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$\{C,I\}$ & $\vazio$ & $\{C,I\}$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$\{D\}$   & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$\{E\}$   & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$\{F\}$   & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ \\
+$\{G\}$   & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\{G\}$ & $\vazio$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Estados e transições do AFD mínimo usado na implementação.}
+\label{tab:afd-minimo}
+\small
+\begin{tabular}{@{}lcccccccl@{}}
+\toprule
+\textbf{Estado} & $L$ & $D$ & \codigo{;} & \codigo{[} & \codigo{]} & $B_r$ & $O$ & \textbf{Saída (origem)} \\
+\midrule
+$\rightarrow M_0$ & $M_1$ & $M_2$ & $M_3$ & $M_4$ & $M_5$ & $M_6$ & $\vazio$ & -- ($\{A\}$) \\
+$*M_1$ & $M_1$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{ID} ($\{B,H\}$) \\
+$*M_2$ & $\vazio$ & $M_2$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{NUM} ($\{C,I\}$) \\
+$*M_3$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{PONTO\_VIRGULA} ($\{D\}$) \\
+$*M_4$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{ABRE\_COLCHETE} ($\{E\}$) \\
+$*M_5$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & \codigo{FECHA\_COLCHETE} ($\{F\}$) \\
+$*M_6$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $\vazio$ & $M_6$ & $\vazio$ & \codigo{BRANCO} ($\{G\}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{afd-minimo}{AFD mínimo do scanner manual (sete estados).}{fig:afd-minimo}
+
+Em \arquivo{scanner-manual/scanner/src/scanner.c}{\codigo{scanner.c}}, o AFD mínimo virou um \codigo{enum Estado} (\codigo{ESTADO\_INICIAL}, \codigo{ESTADO\_ID}, \codigo{ESTADO\_NUM}, \codigo{ESTADO\_PONTO\_VIRGULA}, \codigo{ESTADO\_ABRE\_COLCHETE}, \codigo{ESTADO\_FECHA\_COLCHETE}, \codigo{ESTADO\_BRANCO}, \codigo{ESTADO\_ERRO} e \codigo{ESTADO\_FIM}). O programa lê um caractere por vez com \codigo{fgetc}. Quando termina um identificador ou número, devolve o caractere seguinte com \codigo{ungetc} para ser lido no próximo token, e soma 1 em \codigo{linha} a cada quebra de linha, mesmo dentro de espaços.
+
+Nos testes do subconjunto, a entrada válida (\codigo{int contador;}, \codigo{int valores[10];} e \codigo{void resultado;}) produziu todos os tokens e terminou com código \codigo{0}. Na entrada inválida (\codigo{int valor@;} e \codigo{void lista[20\#];}), o scanner reportou os caracteres inválidos nas linhas 1 e 2, continuou a leitura dos demais tokens e retornou \codigo{1}, como mostra a Figura~\ref{fig:scanner-manual}.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.47\linewidth}
+    \vspace{0pt}
+    \centering
+    \includegraphics[width=\linewidth]{imagens/scanner-manual-valido.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.47\linewidth}
+    \vspace{0pt}
+    \centering
+    \includegraphics[width=\linewidth]{imagens/scanner-manual-invalido.png}
+  \end{minipage}
+  \caption{Saídas do scanner manual. À esquerda, as três declarações válidas. À direita, os caracteres inválidos e a continuação da varredura.}
+  \label{fig:scanner-manual}
+\end{figure}
+
+\subsubsection{Scanner gerado com Flex}
+
+Na segunda versão léxica (\arquivo{scanner-flex/src/scanner.l}{\codigo{scanner.l}}), usamos o Flex para reconhecer todo o vocabulário da BNF de C-, conforme a Tabela~\ref{tab:tokens-flex}.
+
+\begin{table}[H]
+\centering
+\caption{Vocabulário completo de C- reconhecido pelo scanner Flex.}
+\label{tab:tokens-flex}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Classe} & \textbf{Tokens reconhecidos} \\
+\midrule
+Palavras reservadas & \codigo{else}, \codigo{if}, \codigo{int}, \codigo{return}, \codigo{void}, \codigo{while} \\
+Identificadores & Uma ou mais letras (\codigo{[a-zA-Z]+}) \\
+Números & Um ou mais dígitos (\codigo{[0-9]+}) \\
+Operadores & \codigo{+}, \codigo{-}, \codigo{*}, \codigo{/}, \codigo{<}, \codigo{<=}, \codigo{>}, \codigo{>=}, \codigo{==}, \codigo{!=}, \codigo{=} \\
+Delimitadores & \codigo{;}, \codigo{,}, \codigo{(}, \codigo{)}, \codigo{[}, \codigo{]}, \codigo{\{}, \codigo{\}} \\
+Descartados & Espaços, tabulações, quebras de linha e comentários \codigo{/* ... */} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Comentários de bloco são tratados em um estado separado do Flex (\codigo{\%x COMENTARIO}). Enquanto o scanner está dentro do comentário, o Flex continua atualizando a contagem de linhas (\codigo{yylineno}) e guarda a linha de abertura em \codigo{inicio\_comentario}. Se o arquivo termina sem \codigo{*/}, o scanner informa exatamente a linha onde o comentário começou.
+
+Testamos o scanner Flex com dois programas de C- completo e rodamos os dois scanners nas mesmas entradas do subconjunto (Tabela~\ref{tab:comp-scanners}). As Figuras~\ref{fig:scanner-flex-invalido} e~\ref{fig:comparacao-scanners} mostram a saída do Flex na entrada inválida e a comparação entre os dois scanners.
+
+\begin{table}[H]
+\centering
+\caption{Resultados das execuções do scanner Flex e comparação com o scanner manual.}
+\label{tab:comp-scanners}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Entrada} & \textbf{Resultado observado} \\
+\midrule
+C- completo, válido & Reconheceu funções, vetores, laço \codigo{while}, \codigo{if}/\codigo{else}, comparações e comentários. Retornou \codigo{0}. \\
+C- completo, inválido & Apontou \codigo{@} na linha 4 e comentário não fechado aberto na linha 5. Retornou \codigo{1}. \\
+Subconjunto, válido & Scanner manual e Flex geraram exatamente os mesmos tokens, lexemas e linhas. \\
+Subconjunto, inválido & Ambos apontaram \codigo{@} e \codigo{\#} nas mesmas linhas e reconheceram os tokens seguintes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\evidencia[.24]{scanner-flex-invalido.png}{Trecho final da saída do scanner Flex na entrada inválida, apontando \codigo{@} na linha 4 e comentário não fechado na linha 5.}{fig:scanner-flex-invalido}
+
+\evidencia[.36]{comparacao-subconjunto-valido.png}{Comparação direta das saídas do scanner manual e do scanner Flex na entrada válida do subconjunto.}{fig:comparacao-scanners}
+
+% ----------------------------------------------------------------------------
+\subsection{Análise Sintática}
+
+A análise sintática teve duas partes: um analisador LL(1) feito à mão para expressões matemáticas (Item 1) e o analisador LALR(1) de C- feito com GNU Bison e integrado ao scanner Flex (Item 2).
+
+\subsubsection{Item 1: Analisador LL(1) de expressões}
+
+O analisador em \pasta{parser-expressoes/src}{\codigo{parser-expressoes/src/}} foi escrito em C, sem geradores. O léxico (\codigo{lexer.c}) reconhece operadores (\codigo{+}, \codigo{-}, \codigo{*}, \codigo{/}, \codigo{\char94}), parênteses e números inteiros ou decimais (\codigo{num = digitos+ ('.' digitos+)?}), preservando linha, coluna e lexema, e acrescenta o marcador \fim{} no final.
+
+Partimos da gramática original $E\to E+T\mid E-T\mid T$, $T\to T*F\mid T/F\mid F$, $F\to P\pot F\mid P$ e $P\to (E)\mid\num$. Como $E$ e $T$ tinham recursão à esquerda e $F$ tinha prefixo comum $P$, aplicamos eliminação de recursão à esquerda com $E'$ e $T'$ e fatoração à esquerda em $F$ com $F'$, mantendo a associatividade à direita da potenciação. As 13 produções numeradas usadas no código são:
+\[
+\begin{array}{r@{\quad}l@{\qquad\qquad}r@{\quad}l}
+(1)&E\to TE'         &(2)&E'\to +TE'\\
+(3)&E'\to -TE'       &(4)&E'\to \varepsilon\\
+(5)&T\to FT'         &(6)&T'\to *FT'\\
+(7)&T'\to /FT'       &(8)&T'\to \varepsilon\\
+(9)&F\to PF'         &(10)&F'\to \pot F\\
+(11)&F'\to \varepsilon &(12)&P\to (E)\\
+(13)&P\to \num &&
+\end{array}
+\]
+
+Com a gramática transformada, calculamos os conjuntos Primeiro e Sequência (Tabela~\ref{tab:first-follow}) e preenchemos a tabela preditiva LL(1) $M[N,T]$ (Tabela~\ref{tab:ll1}). Como cada célula contém no máximo uma produção, a gramática é LL(1).
+
+\begin{table}[H]
+\centering
+\caption{Conjuntos Primeiro e Sequência da gramática de expressões.}
+\label{tab:first-follow}
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{Não terminal} & \textbf{Primeiro} & \textbf{Sequência} \\
+\midrule
+$E$  & $\{\mathtt{(},\num\}$ & $\{\mathtt{)},\fim\}$ \\
+$E'$ & $\{+,-,\varepsilon\}$ & $\{\mathtt{)},\fim\}$ \\
+$T$  & $\{\mathtt{(},\num\}$ & $\{+,-,\mathtt{)},\fim\}$ \\
+$T'$ & $\{*,/,\varepsilon\}$ & $\{+,-,\mathtt{)},\fim\}$ \\
+$F$  & $\{\mathtt{(},\num\}$ & $\{*,/,+,-,\mathtt{)},\fim\}$ \\
+$F'$ & $\{\pot,\varepsilon\}$ & $\{*,/,+,-,\mathtt{)},\fim\}$ \\
+$P$  & $\{\mathtt{(},\num\}$ & $\{\pot,*,/,+,-,\mathtt{)},\fim\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Tabela de análise sintática LL(1) implementada em \codigo{parser.c}.}
+\label{tab:ll1}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}cccccccccc@{}}
+\toprule
+$M[N,T]$ & $\num$ & \codigo{(} & \codigo{)} & $+$ & $-$ & $*$ & $/$ & $\pot$ & $\fim$ \\
+\midrule
+$E$  & 1 & 1 & \erro & \erro & \erro & \erro & \erro & \erro & \erro \\
+$E'$ & \erro & \erro & 4 & 2 & 3 & \erro & \erro & \erro & 4 \\
+$T$  & 5 & 5 & \erro & \erro & \erro & \erro & \erro & \erro & \erro \\
+$T'$ & \erro & \erro & 8 & 8 & 8 & 6 & 7 & \erro & 8 \\
+$F$  & 9 & 9 & \erro & \erro & \erro & \erro & \erro & \erro & \erro \\
+$F'$ & \erro & \erro & 11 & 11 & 11 & 11 & 11 & 10 & 11 \\
+$P$  & 13 & 12 & \erro & \erro & \erro & \erro & \erro & \erro & \erro \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em \arquivo{parser-expressoes/src/parser.c}{\codigo{parser.c}}, a pilha começa com \fim{} na base e $E$ no topo, cada entrada guardando o símbolo e o ponteiro para o respectivo nó da árvore. Ao expandir um não terminal pela tabela $M[N,T]$, os filhos são ligados ao nó na ordem da produção e empilhados em ordem inversa para visitação da esquerda para a direita. Produções vazias criam a folha \codigo{eps}. Quando a consulta cai em uma célula de erro de $M[N,T]$, o parser reporta o problema, lista os terminais aceitos naquela linha e para a análise.
+
+A Figura~\ref{fig:arvore-ll1-exemplo} ilustra a árvore gerada para \codigo{2.0 + 3}. Para a expressão inválida \codigo{2.0 + * 3.0}, a Tabela~\ref{tab:rastreio-ll1} recorta os últimos passos da pilha e a Figura~\ref{fig:consulta-ll1} detalha a consulta em $M[T,*]$.
+
+\begin{table}[H]
+\centering
+\caption{Passos finais da análise com pilha para \codigo{2.0 + * 3.0} (base à esquerda, topo à direita).}
+\label{tab:rastreio-ll1}
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{Passo} & \textbf{Pilha de análise sintática} & \textbf{Entrada} & \textbf{Ação} \\
+\midrule
+8  & \codigo{\$ E'}     & \codigo{+ * num \$} & \codigo{regra 2} \\
+9  & \codigo{\$ E' T +} & \codigo{+ * num \$} & \codigo{match +} \\
+10 & \codigo{\$ E' T}   & \codigo{* num \$}   & \codigo{erro: celula vazia} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{arvore-ll1-exemplo}{Árvore sintática completa construída pelo parser LL(1) para \codigo{2.0 + 3}.}{fig:arvore-ll1-exemplo}
+
+\diagrama{consulta-tabela-ll1}{Consulta à tabela LL(1) no passo 10 de \codigo{2.0 + * 3.0}, resultando em erro na coluna 7.}{fig:consulta-ll1}
+
+Para validar o item 1, executamos dois exemplos válidos e um inválido:
+\begin{itemize}
+  \item \textbf{EX1 (\codigo{2.0 + 3.5 * (4 - 1)}):} aceito (\saidaexemplo{parser-expressoes}{EX1_OUT_operacoes-parenteses.txt}). A árvore da Figura~\ref{fig:arvore-ex1} confirma a precedência da multiplicação sobre a soma e o agrupamento por parênteses.
+  \item \textbf{EX2 (\codigo{2 \textasciicircum{} 3 \textasciicircum{} 2 / 4.5 - (7.0 + 1)}):} aceito (\saidaexemplo{parser-expressoes}{EX2_OUT_potencia-divisao.txt}). A árvore da Figura~\ref{fig:arvore-ex2} mostra a segunda potência aninhada à direita da primeira, seguindo $F' \to \pot F$.
+  \item \textbf{EX3 (\codigo{2.0 + * 3.0}):} rejeitado na linha 1, coluna 7 (\saidaexemplo{parser-expressoes}{EX3_OUT_erro-sintatico.txt}), pois $M[T,*]$ é vazia. O parser informa que em $T$ eram esperados \codigo{num} ou \codigo{(}.
+\end{itemize}
+
+\begin{lstlisting}
+Erro sintatico na linha 1, coluna 7: recebido '*' (*).
+Esperado em T: num, (
+Resultado: EXPRESSAO INVALIDA.
+\end{lstlisting}
+
+\diagrama{arvore-ex1}{Árvore completa do EX1 (\codigo{2.0 + 3.5 * (4 - 1)}). Resultado: \codigo{EXPRESSAO VALIDA}.}{fig:arvore-ex1}
+
+\diagrama{arvore-ex2}{Árvore completa do EX2 (\codigo{2 \textasciicircum{} 3 \textasciicircum{} 2 / 4.5 - (7.0 + 1)}). Resultado: \codigo{EXPRESSAO VALIDA}.}{fig:arvore-ex2}
+
+\subsubsection{Item 2: Analisador sintático de C- com Flex e GNU Bison}
+
+Para o compilador de C- (\pasta{parser-c-minus/src}{\codigo{parser-c-minus/src/}}), reaproveitamos o scanner Flex da primeira etapa e o integramos a um parser LALR(1) gerado pelo GNU Bison (Figura~\ref{fig:fluxo-flex-bison}).
+
+\diagrama{fluxo-flex-bison}{Integração entre o scanner Flex adaptado e o parser LALR(1) gerado pelo GNU Bison.}{fig:fluxo-flex-bison}
+
+Em relação ao scanner isolado da etapa anterior, fizemos quatro ajustes em \arquivo{parser-c-minus/src/scanner.l}{\codigo{scanner.l}}:
+\begin{enumerate}
+  \item Incluir \codigo{parser.tab.h} gerado pelo Bison e devolver o código de cada token em vez de imprimir na tela.
+  \item Montar a folha da árvore em \codigo{yylval.no} a cada token lido, usando a macro \codigo{TOKEN(T)}.
+  \item Contar linha e coluna em \codigo{yylloc} com \codigo{YY\_USER\_ACTION} e \codigo{atualizar\_posicao}, guardando também onde começa cada comentário.
+  \item Marcar \codigo{erro\_lexico = 1} e devolver \codigo{INVALIDO} em caso de caractere inválido ou comentário não fechado, encerrando a análise.
+\end{enumerate}
+
+Em \arquivo{parser-c-minus/src/parser.y}{\codigo{parser.y}}, implementamos todas as 29 produções da BNF de C-. A cada redução, a ação semântica chama \codigo{criar\_no} para montar o nó com o nome da produção e encadear seus filhos. Em comandos \codigo{if} aninhados, o \codigo{else} pode ficar ambíguo, então demos precedência ao \codigo{else} com \codigo{\%nonassoc} para ligá-lo sempre ao \codigo{if} mais próximo.
+
+A Tabela~\ref{tab:bison-passos} ilustra os avanços e reduções realizados pelo Bison ao analisar a declaração \codigo{int valor;}, e a Figura~\ref{fig:arvore-cminus-decl} mostra a árvore sintática completa obtida. A Figura~\ref{fig:arvore-cminus-ramos} destaca os ramos \codigo{call} e \codigo{selection-stmt} presentes nas entradas maiores.
+
+\begin{table}[H]
+\centering
+\caption{Sequência de avanços e reduções do parser LALR(1) para \codigo{int valor;}.}
+\label{tab:bison-passos}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Pilha (base ao topo)} & \textbf{Entrada} & \textbf{Ação} \\
+\midrule
+\codigo{\$} & \codigo{int ID ; \$} & avança \codigo{int} \\
+\codigo{\$ int} & \codigo{ID ; \$} & reduz \codigo{type-specifier} $\to$ \codigo{int} \\
+\codigo{\$ type-specifier} & \codigo{ID ; \$} & avança \codigo{ID} \\
+\codigo{\$ type-specifier ID} & \codigo{; \$} & avança \codigo{;} \\
+\codigo{\$ type-specifier ID ;} & \codigo{\$} & reduz \codigo{var-declaration} $\to$ \codigo{type-specifier ID ;} \\
+\codigo{\$ var-declaration} & \codigo{\$} & reduz \codigo{declaration} $\to$ \codigo{var-declaration} \\
+\codigo{\$ declaration} & \codigo{\$} & reduz \codigo{declaration-list} $\to$ \codigo{declaration} \\
+\codigo{\$ declaration-list} & \codigo{\$} & reduz \codigo{program} $\to$ \codigo{declaration-list} \\
+\codigo{\$ program} & \codigo{\$} & aceita \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\diagrama{arvore-cminus-decl}{Árvore completa produzida pelo GNU Bison para \codigo{int valor;}.}{fig:arvore-cminus-decl}
+
+\diagrama{arvore-cminus-ramos}{Ramos \codigo{call} (EX1) e \codigo{selection-stmt} (EX2), exibindo os filhos imediatos de cada produção.}{fig:arvore-cminus-ramos}
+
+O analisador de C- foi validado com dois programas completos aceitos e um programa com erro sintático:
+
+\noindent\begin{minipage}[t]{0.48\linewidth}
+\textbf{EX1. Funções e vetores}\hfill
+\saidaexemplo{parser-c-minus}{EX1_OUT_funcoes-vetores.txt}\par
+\begin{lstlisting}
+/* Funcoes, vetores e chamadas. */
+int soma(int a, int b)
+{
+    return a + b;
+}
+
+void main(void)
+{
+    int valores[3];
+    int i;
+
+    i = 0;
+    while (i < 3) {
+        valores[i] = soma(i, 1);
+        i = i + 1;
+    }
+    return;
+}
+\end{lstlisting}
+Trecho da saída:
+\begin{lstlisting}
+Resultado: CODIGO VALIDO.
+[...]
+`-- call
+    |-- ID: soma (linha 14)
+    |-- ABRE_PARENTESE: ( (linha 14)
+    |-- args
+    [...]
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{EX2. Condições e retorno}\hfill
+\saidaexemplo{parser-c-minus}{EX2_OUT_condicoes-retorno.txt}\par
+\begin{lstlisting}
+/* Comparacoes, if/else e retorno. */
+int maior(int x, int y)
+{
+    if (x >= y)
+        return x;
+    else
+        return y;
+}
+
+void main(void)
+{
+    int resultado;
+    resultado = maior(10, 5);
+    if (resultado != 0) {
+        resultado = resultado / 2;
+    }
+    return;
+}
+\end{lstlisting}
+Trecho da saída:
+\begin{lstlisting}
+Resultado: CODIGO VALIDO.
+[...]
+|-- relop
+|   `-- MAIOR_IGUAL: >= (linha 4)
+[...]
+|-- ELSE: else (linha 6)
+`-- statement
+    `-- return-stmt
+\end{lstlisting}
+\end{minipage}
+
+\medskip
+\noindent\textbf{EX3. Declaração incompleta}\hfill
+\saidaexemplo{parser-c-minus}{EX3_OUT_erro-sintatico.txt}\par
+Falta um ponto e vírgula após \codigo{int valor} na linha 4. O parser percebe o erro ao ler o próximo identificador na linha 5, coluna 5, onde a declaração só poderia continuar com \codigo{[} ou encerrar com \codigo{;}:
+\begin{lstlisting}
+/* Falta um ponto e virgula apos a declaracao. */
+void main(void)
+{
+    int valor
+    valor = 10;
+    return;
+}
+\end{lstlisting}
+\begin{lstlisting}
+exemplos/entrada/EX3_IN_erro-sintatico.cm:5:5: erro sintatico: token inesperado identificador, esperado: ; ou [
+    5 |     valor = 10;
+      |     ^
+
+Compilacao interrompida: 1 erro(s) (1 sintatico(s)).
+Resultado: CODIGO INVALIDO.
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+\subsection{Análise Semântica}
+\label{sec:semantica}
+
+A análise semântica recebe a árvore sintática montada pelo Bison após a validação gramatical e verifica regras da linguagem que a gramática sozinha não consegue checar. Pelos requisitos do trabalho, essa etapa cobre dois pontos principais:
+\begin{itemize}
+  \item \textbf{Tabela de símbolos, declarações e escopo aninhado:} a tabela de símbolos funciona como estrutura externa com as operações de \emph{inserir}, \emph{verificar} e \emph{remover}, guardando os dados de cada identificador (categoria, tipo, escopo e eventual tamanho de vetor ou assinatura de função). Aplicamos a regra de declaração antes do uso e escopo aninhado em blocos: ao entrar em uma função ou bloco composto, novas declarações locais ocultam nomes iguais de escopos externos e são removidas ao sair do bloco, voltando a expor as declarações anteriores. Também impedimos redeclarações no mesmo escopo e conferimos a presença da função \codigo{main}.
+  \item \textbf{Verificação estática de tipos:} guiada por regras de inferência aplicadas sobre a árvore sintática em tempo de compilação. Impede declarar variáveis \codigo{void}, garante que expressões aritméticas e relacionais, índices de vetores e atribuições usem tipo \codigo{int}, confere a quantidade e os tipos dos argumentos nas chamadas de função e verifica se o valor de \codigo{return} bate com o tipo da função atual.
+\end{itemize}
+
+A tabela de símbolos fica em \codigo{simbolos.c}. Ela é uma pilha de escopos, e cada escopo guarda uma lista encadeada com os símbolos declarados nele: nome, categoria, tipo, tamanho do vetor ou parâmetros da função. As operações são \codigo{tab\_inserir}, \codigo{tab\_buscar} (procura do escopo atual até o global), \codigo{tab\_buscar\_local} (procura só no escopo atual, para achar redeclarações) e \codigo{tab\_sair}, que remove o escopo no fim do bloco. As funções \codigo{input} e \codigo{output} já começam declaradas no escopo global.
+
+O analisador fica em \codigo{semantico.c} e percorre a árvore uma vez, da esquerda para a direita. As declarações entram na tabela quando aparecem, e cada expressão recebe um tipo calculado a partir dos filhos (\codigo{int}, \codigo{void}, \codigo{int[]} ou \codigo{erro}). Quando uma parte da expressão já tem erro, ela fica com o tipo \codigo{erro} e o analisador não repete a mensagem nas partes de cima.
+
+Também guardamos em cada nó se a expressão é constante e qual é o seu valor. Assim, \codigo{(2 + 3) * 4} já vira \codigo{20} na compilação, uma divisão por zero constante é apontada como erro e um \codigo{if} ou \codigo{while} com condição sempre falsa gera um aviso de código inalcançável, que não impede a geração do MIPS (exemplos \codigo{EX13} e \codigo{EX14}).
+
+\noindent\textbf{EX4. Escopos e tabela de símbolos}\hfill
+\saidaexemplo{parser-c-minus}{EX4_OUT_vetores-escopos.txt}\par
+O programa tem uma variável global, um vetor passado como parâmetro e um bloco dentro do \codigo{while} que declara \codigo{dobro}. Com a opção \codigo{-{}-simbolos}, o compilador mostra cada escopo quando ele é removido:
+\begin{lstlisting}
+Escopo 1 (funcao soma)
+  a              parametro-vetor  int
+  n              parametro        int
+  i              variavel         int
+  s              variavel         int
+
+Escopo 2 (bloco)
+  dobro          variavel         int
+
+Escopo 1 (funcao main)
+  i              variavel         int
+
+Escopo 0 (global)
+  input          funcao           int     () predefinida
+  output         funcao           void    (int) predefinida
+  total          variavel         int
+  v              vetor            int     tamanho 5
+  soma           funcao           int     (int[], int)
+  main           funcao           void    ()
+
+Resultado: CODIGO VALIDO.
+\end{lstlisting}
+
+\evidencia[.42]{semantica-tabela-simbolos.png}{Tabela de símbolos do EX4.}{fig:sem-tabela}
+
+\noindent\textbf{EX7. Erros semânticos}\hfill
+\saidaexemplo{parser-c-minus}{EX7_OUT_erros-semanticos.txt}\par
+O arquivo tem 16 erros, e todos aparecem na mesma execução. Trecho da saída:
+\begin{lstlisting}
+EX7_IN_erros-semanticos.cm:2:5: erro semantico: 'a' ja foi declarado neste escopo (declaracao anterior na linha 1)
+EX7_IN_erros-semanticos.cm:15:9: erro semantico: variavel 'z' nao foi declarada
+EX7_IN_erros-semanticos.cm:17:9: erro semantico: funcao 'soma' espera 2 argumento(s), mas recebeu 1
+EX7_IN_erros-semanticos.cm:18:17: erro semantico: argumento 2 da chamada a 'soma': esperado int, encontrado int[]
+EX7_IN_erros-semanticos.cm:29:5: erro semantico: funcao void 'f' nao pode retornar um valor
+[...]
+Compilacao interrompida: 16 erro(s) (16 semantico(s)).
+Resultado: CODIGO INVALIDO.
+\end{lstlisting}
+
+\evidencia[.42]{semantica-erros.png}{Erros semânticos do EX7.}{fig:sem-erros}
+
+% ----------------------------------------------------------------------------
+\subsection{Geração de Código MIPS}
+\label{sec:codegen}
+
+A última etapa do compilador percorre a árvore já validada semanticamente e gera código assembly MIPS em um arquivo \codigo{.txt}, pronto para ser carregado e executado no simulador MARS.
+
+O código gerado se divide em duas seções:
+\begin{itemize}
+  \item \textbf{Seção \codigo{.data}:} reserva espaço em memória para variáveis escalares e vetores declarados no escopo global.
+  \item \textbf{Seção \codigo{.text}:} contém o código das funções definidas no programa, iniciando pelo ponto de entrada \codigo{main}. O retorno das funções fica em \codigo{\$v0}, e argumentos, variáveis locais, endereço de retorno (\codigo{\$ra}) e ponteiro de quadro (\codigo{\$fp}) ficam na pilha (\codigo{\$sp}). Comandos \codigo{if}/\codigo{else} e \codigo{while} são traduzidos com instruções de desvio condicional e geração automática de rótulos únicos.
+\end{itemize}
+
+O gerador fica em \codigo{gerador.c} e só roda quando o programa não tem erros. Ele percorre a árvore em pós-ordem, como vimos em aula: primeiro os filhos, depois a instrução do pai. Toda expressão deixa o resultado em \codigo{\$t0}. Em uma operação como \codigo{a + b}, o valor da esquerda vai para a pilha enquanto o da direita é calculado, e depois volta para \codigo{\$t1}. Assim não faltam registradores, mesmo em expressões grandes.
+
+Variáveis globais ficam em \codigo{.data}, e as locais e os parâmetros ficam no quadro da função, acessados a partir de \codigo{\$fp}. Um parâmetro \codigo{int a[]} recebe o endereço do vetor. Nas chamadas, os argumentos são empilhados antes do \codigo{jal}. \codigo{input()} e \codigo{output(x)} viram as syscalls 5 e 1.
+
+\noindent\textbf{EX5. Fatorial recursivo}\hfill
+\saidaexemplo{parser-c-minus}{EX5_MIPS_fatorial-recursivo.txt}\par
+O programa lê um número e imprime o seu fatorial. O arquivo MIPS é gerado com:
+\begin{lstlisting}
+./bin/analisador -o fatorial.txt exemplos/entrada/EX5_IN_fatorial-recursivo.cm
+\end{lstlisting}
+Trecho do código gerado para \codigo{return n * fatorial(n - 1);}:
+\begin{lstlisting}
+L1:
+    lw $t0, 8($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    [...]
+    jal f_fatorial
+    addiu $sp, $sp, 4
+    move $t0, $v0
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    mul $t0, $t1, $t0
+    move $v0, $t0
+    j fim_fatorial
+\end{lstlisting}
+
+No MARS, abrimos o arquivo \codigo{.txt}, montamos com \emph{Assemble} e executamos com \emph{Go}. Com a entrada \codigo{5}, o programa imprime \codigo{120}. Também criamos o comando \codigo{make teste-mips}, que executa o MIPS dos exemplos válidos e confere se a saída está correta.
+
+\evidencia[.40]{execucao-mips.png}{Execução no simulador MARS do arquivo \codigo{.txt} gerado pelo compilador.}{fig:exec-mips}
+
+% ============================================================================
+\section{Tratamento de Erros e Interface com o Usuário}
+\label{sec:erros}
+% ============================================================================
+
+O compilador roda no terminal, então o foco da interface com o usuário está na clareza das mensagens de erro. A ideia foi mostrar diagnósticos diretos para que quem escreveu o código consiga voltar exatamente à linha e coluna apontadas e corrigir o problema, sem precisar decifrar nomes internos do scanner ou do gerador de parser.
+
+Todas as ferramentas seguem também o mesmo padrão de código de saída: \codigo{0} para entrada válida, \codigo{1} para erro de compilação (léxico, sintático ou semântico) e \codigo{2} para uso incorreto no terminal ou falha ao abrir o arquivo.
+
+Em cada etapa, o tratamento de erros funciona assim:
+\begin{itemize}
+  \item \textbf{Erros léxicos:} no scanner manual, caracteres fora do alfabeto geram \codigo{Linha N: caractere invalido 'c'} e a leitura continua para apontar outros erros no mesmo arquivo. No compilador C-, os erros vão para \codigo{stderr} com arquivo, linha, coluna e o trecho do código (\codigo{arquivo.cm:3:11: erro lexico: caractere invalido '@'}). Quando um comentário \codigo{/*} não é fechado, a mensagem mostra onde ele começou, e não o fim do arquivo. O scanner também marca \codigo{erro\_lexico = 1} e devolve \codigo{INVALIDO}, para que \codigo{yyerror} não imprima um segundo erro sintático confuso sobre o mesmo caractere.
+  \item \textbf{Erros sintáticos:} no analisador LL(1) de expressões, a função \codigo{report\_expected} consulta a linha do não terminal na tabela $M[N,T]$ e mostra o símbolo recebido, a linha, a coluna e quais tokens seriam aceitos ali. No compilador de C-, evitamos a mensagem genérica \codigo{syntax error} ativando erros detalhados no Bison (\codigo{parse.error detailed} e \codigo{parse.lac full}) e dando apelidos legíveis aos tokens (como \codigo{"identificador"}, \codigo{"numero"}, \codigo{";"} e \codigo{"["} em vez de \codigo{ID} ou \codigo{PONTO\_VIRGULA}). Na versão final, a mensagem do Bison também é traduzida para o português. Assim, quando falta um ponto e vírgula em \codigo{int valor}, o usuário vê \codigo{token inesperado identificador, esperado: ; ou [} na linha 5, coluna 5, e sabe na hora o que corrigir.
+  \item \textbf{Erros semânticos:} seguem o mesmo formato, com linha, coluna, o nome envolvido e o motivo em português, como \codigo{variavel 'z' nao foi declarada}. O analisador lista todos os erros do programa antes de parar, e o código MIPS só é gerado se não houver nenhum. Avisos, como condição sempre falsa, aparecem no mesmo formato, mas não interrompem a compilação.
+\end{itemize}
+
+A Tabela~\ref{tab:erros} resume os tipos de erro tratados e o comportamento esperado em cada etapa.
+
+\begin{table}[H]
+\centering
+\caption{Resumo do módulo de tratamento de erros por etapa do compilador.}
+\label{tab:erros}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Etapa} & \textbf{Erros detectados} & \textbf{Informação exibida ao usuário} \\
+\midrule
+Léxica & Caractere fora do alfabeto, comentário \codigo{/*} não fechado e estouro de lexema (scanner manual). & Linha, coluna, caractere problemático ou posição de abertura do comentário. \\
+\addlinespace
+Sintática & Token inesperado, produção inexistente na tabela LL(1) ou estrutura incompleta na BNF. & Linha, coluna, token recebido e lista de tokens esperados naquela posição. \\
+\addlinespace
+Semântica & Variável ou função não declarada, redeclaração no mesmo escopo, incompatibilidade de tipos, chamadas inválidas e divisão por zero constante. & Linha, coluna, símbolo envolvido e descrição do erro (interrompe a geração MIPS). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Decisões de Projeto}
+\label{sec:decisoes}
+% ============================================================================
+
+\subsection{Modularização}
+
+Separamos o código em arquivos menores por função, o que facilitou testar cada parte isolada e dividir o trabalho no grupo. No analisador de expressões, o código fica dividido em \codigo{lexer.h}/\codigo{lexer.c} (tokenização), \codigo{parser.h}/\codigo{parser.c} (tabela LL(1), pilha e árvore) e \codigo{main.c} (leitura da entrada e opções como \codigo{--tokens} e \codigo{--sem-passos}).
+
+No compilador de C- (\codigo{parser-c-minus/src/}), seguimos a mesma ideia com \codigo{scanner.l} (regras léxicas e posição), \codigo{parser.y} (gramática e precedência), \codigo{arvore.h}/\codigo{arvore.c} (montagem, impressão e liberação da árvore) e \codigo{main.c} (execução das fases e código de saída). Essa divisão permitiu encaixar os módulos da etapa final sem mexer no léxico nem na gramática já testados: \codigo{erros.c} (erros e avisos de todas as fases), \codigo{simbolos.c} (tabela de símbolos), \codigo{semantico.c} (escopos e tipos) e \codigo{gerador.c} (código MIPS).
+
+Os arquivos gerados automaticamente (\codigo{lex.yy.c}, \codigo{parser.tab.c} e \codigo{parser.tab.h}) ficam isolados em \codigo{build/}, deixando \codigo{src/} só com código editável.
+
+\subsection{Estruturas de dados utilizadas}
+
+A Tabela~\ref{tab:estruturas} resume as principais estruturas de dados usadas no projeto.
+
+\begin{table}[H]
+\centering
+\caption{Principais estruturas de dados do compilador e dos analisadores intermediários.}
+\label{tab:estruturas}
+\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Módulo} & \textbf{Estrutura} & \textbf{Finalidade} \\
+\midrule
+Scanner manual & \codigo{enum Estado} e buffer \codigo{lexema[100]} & Representação direta dos estados do AFD mínimo e acúmulo seguro do lexema atual. \\
+\addlinespace
+Parser LL(1) & \codigo{Token} e \codigo{TokenList} & Vetor dinâmico com tipo, lexema, linha e coluna de cada token, encerrado por \codigo{TOK\_END}. \\
+\addlinespace
+Parser LL(1) & \codigo{table[7][9]}, \codigo{Production} e \codigo{Stack} & Matriz estática da tabela LL(1), vetor de produções e pilha dinâmica ligando símbolos aos nós da árvore (\codigo{Node}). \\
+\addlinespace
+Parser LL(1) & \codigo{TreePrefix} & Lista encadeada na pilha de chamadas usada para formatar o recuo da árvore sem buffer fixo. \\
+\addlinespace
+Compilador C- & \codigo{struct No} (\codigo{rotulo}, \codigo{filho}, \codigo{irmao}) & Árvore genérica primeiro-filho/próximo-irmão para produções da BNF com número variável de filhos (de 1 a 7). \\
+\addlinespace
+Compilador C- & \codigo{\%union \{ No *no; \}} e \codigo{YYLTYPE} & Passagem dos nós da árvore em \codigo{yylval} e das coordenadas de linha e coluna em \codigo{yylloc}. \\
+\addlinespace
+Semântica & Tabela de símbolos com escopo aninhado & Pilha de escopos, cada um com uma lista encadeada de símbolos. Operações de inserir (\codigo{tab\_inserir}), verificar (\codigo{tab\_buscar}) e remover (\codigo{tab\_sair}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Principais escolhas técnicas}
+
+\begin{itemize}
+  \item \textbf{Árvore primeiro-filho/próximo-irmão:} as produções de C- têm de 1 filho (como \codigo{type-specifier}) até 7 filhos (como \codigo{selection-stmt} com \codigo{else}). Guardar apenas \codigo{filho} e \codigo{irmao} em \codigo{struct No}, junto com a função \codigo{criar\_no(rotulo, quantidade, ...)} de argumentos variáveis, evita reservar vetores fixos que quase sempre ficariam sobrando e mantém o \codigo{parser.y} simples de ler.
+  \item \textbf{Palavras reservadas verificadas após \codigo{ID}:} no scanner manual, conferir \codigo{int} e \codigo{void} só depois de ler toda a sequência de letras simplificou o AFN e o AFD mínimo, seguindo a abordagem de Louden.
+  \item \textbf{Liberação de memória em erros no Bison:} a diretiva \codigo{\%destructor \{ liberar\_arvore(\$\$); \} <no>} faz o Bison liberar automaticamente os nós já montados na pilha quando o parse falha no meio do arquivo, evitando vazamento de memória.
+  \item \textbf{Lista precisa de tokens esperados:} em parsers LALR(1), reduções padrão podem distorcer os tokens esperados na mensagem de erro. Ativar \codigo{parse.lac full} no Bison faz o parser checar quais tokens realmente seriam aceitos antes de montar o diagnóstico.
+\end{itemize}
+
+% ============================================================================
+\section{Desafios Encontrados e Soluções}
+\label{sec:desafios}
+% ============================================================================
+
+\subsection{Palavras reservadas e minimização no scanner manual}
+
+No começo do AFN, pensamos em criar caminhos próprios para \codigo{int} e \codigo{void}. Logo vimos que isso aumentaria o número de estados e conflitaria com identificadores como \codigo{inteiro}. Seguimos então a solução de Louden: ler toda sequência de letras como \codigo{ID} e conferir se é palavra reservada só depois de fechar o lexema, devolvendo o caractere seguinte com \codigo{ungetc}.
+
+Na minimização do AFD, separar apenas estados finais de não finais colocaria $D$ (\codigo{;}), $E$ (\codigo{[}) e $F$ (\codigo{]}) no mesmo grupo. Como nenhum dos três tem transição de saída, eles acabariam unidos em um único estado, perdendo qual símbolo foi lido. Resolvemos separando a partição inicial pelo token produzido, o que uniu apenas $\{B,H\}$ e $\{C,I\}$.
+
+\subsection{Comentários de várias linhas e contagem de coluna no Flex}
+
+Na primeira entrega, bastava usar \codigo{yylineno} para contar linhas. Ao integrar o scanner ao parser de C-, passamos a precisar também da coluna exata de cada erro, inclusive da posição onde um comentário \codigo{/* ... */} sem fechamento começou.
+
+Para resolver isso, combinamos o estado exclusivo \codigo{\%x COMENTARIO} com a macro \codigo{YY\_USER\_ACTION}, que chama \codigo{atualizar\_posicao} a cada lexema lido. A função atualiza linha e coluna caractere a caractere em \codigo{yylloc} e guarda o início do comentário ao ler \codigo{/*}.
+
+\subsection{Transformação LL(1), decimais e impressão da árvore}
+
+Na gramática de expressões, tiramos a recursão à esquerda de $E$ e $T$, mas em $F \to P \pot F \mid P$ precisamos manter a potenciação associativa à direita ($2 \pot 3 \pot 2 = 2 \pot (3 \pot 2)$). Fatorando o prefixo $P$ em $F \to PF'$ e $F' \to \pot F \mid \varepsilon$, a gramática ficou LL(1) sem inverter a associatividade. No léxico, também foi preciso exigir um dígito depois do ponto decimal para rejeitar entradas como \codigo{3.}.
+
+Durante a revisão (commits \codigo{e8567ce} e \codigo{8025527}), corrigimos mais dois detalhes. A leitura passou a usar o tamanho real do arquivo (\codigo{source\_length}) em vez de parar em \codigo{'\textbackslash 0'}, e a indentação da árvore trocou uma string fixa pela lista encadeada \codigo{TreePrefix}, evitando estouro de buffer em expressões longas.
+
+\subsection{Conflito do \codigo{if-else}, erros duplicados e memória no Bison}
+
+Quando há dois \codigo{if} aninhados, o \codigo{else} pode ser ligado a qualquer um deles, o que gerava aviso de conflito no Bison. Resolvemos dando prioridade ao \codigo{else} com \codigo{\%nonassoc SEM\_ELSE} e \codigo{\%nonassoc ELSE}, associando-o sempre ao \codigo{if} mais próximo.
+
+Nos testes com caractere inválido, outro incômodo apareceu: o scanner mostrava o erro léxico, mas o Bison imprimia logo depois um segundo erro sintático confuso. Adicionamos a flag \codigo{erro\_lexico} verificada em \codigo{yyerror} para mostrar só a causa real. No commit \codigo{a099eaa}, também incluímos a diretiva \codigo{\%destructor} para liberar nós pendentes em caso de erro sintático e ativamos \codigo{parse.lac full} para corrigir a lista de tokens esperados.
+
+\subsection{Compilação no macOS, Linux e Windows}
+
+Ao compilar o parser de C- no macOS, encontramos dois problemas de ambiente. O Bison pré-instalado no sistema era a versão 2.3, antiga demais para as diretivas de erro usadas em \codigo{parser.y}, e o \codigo{make} padrão não aceitava a regra agrupada com \codigo{\&:}.
+
+No commit \codigo{a099eaa}, separamos as regras do \codigo{Makefile} e criamos as variáveis \codigo{BISON} e \codigo{FLEX}. Assim, basta indicar o caminho do Bison 3.8 no macOS, mantendo a compilação igual no Linux e no Windows.
+
+\subsection{Desafios na análise semântica e geração de código MIPS}
+
+Até o item 2, o scanner e o Bison imprimiam os erros direto na tela, cada um de um jeito. Para listar todos os erros semânticos de uma vez, criamos o módulo \codigo{erros.c}: cada fase só registra o erro, e a impressão acontece no final, em ordem de linha.
+
+Nos primeiros testes, um único nome não declarado em \codigo{k = z + 1} gerava erros também na soma e na atribuição. Resolvemos isso com o tipo \codigo{erro}: quando um filho já tem erro, as regras de cima não mostram outra mensagem.
+
+No MIPS, a maior dificuldade foi organizar a pilha. O quadro de cada função precisa ter espaço para as variáveis de todos os blocos internos, e um vetor pode ser global, local ou parâmetro, com acesso diferente em cada caso. Para não testar cada mudança à mão no MARS, criamos o \codigo{make teste-mips}, que executa os exemplos e compara a saída com a esperada.
+
+% ============================================================================
+\section{Como Reproduzir a Compilação e os Testes}
+% ============================================================================
+
+A partir da raiz do repositório, cada componente pode ser compilado e testado de forma independente. No macOS, caso o \codigo{bison} padrão do sistema seja a versão 2.3, basta informar o caminho do Bison 3.8 com \codigo{BISON=/caminho/para/bison}.
+
+\begin{lstlisting}
+# Scanner manual (subconjunto)
+make -C scanner-manual/scanner
+./scanner-manual/scanner/bin/scanner scanner-manual/scanner/exemplos/valido.cm
+./scanner-manual/scanner/bin/scanner scanner-manual/scanner/exemplos/invalido.cm
+
+# Scanner Flex (BNF completa)
+make -C scanner-flex
+./scanner-flex/bin/scanner scanner-flex/exemplos/completo-valido.cm
+./scanner-flex/bin/scanner scanner-flex/exemplos/completo-invalido.cm
+
+# Item 1: Analisador LL(1) de expressoes
+make -C parser-expressoes
+for entrada in parser-expressoes/exemplos/entrada/*.exp; do
+    ./parser-expressoes/bin/analisador "$entrada"
+done
+
+# Compilador C-Minus
+make -C parser-c-minus
+make -C parser-c-minus exemplos
+make -C parser-c-minus teste-mips
+
+# Gerar o arquivo MIPS de um programa
+cd parser-c-minus
+./bin/analisador -o fatorial.txt exemplos/entrada/EX5_IN_fatorial-recursivo.cm
+\end{lstlisting}
+
+Os programas de teste ficam em \codigo{parser-c-minus/exemplos/entrada/}, e as saídas, incluindo os arquivos MIPS (\codigo{EXn\_MIPS\_*.txt}), ficam em \codigo{parser-c-minus/exemplos/saida/}.
+
+% ============================================================================
+\section{Uso de Inteligência Artificial e Registro de Prompts}
+\label{sec:ia}
+% ============================================================================
+
+Usamos ferramentas de inteligência artificial para tirar dúvidas de estudo e revisar trechos do código, mantendo com o grupo as decisões de projeto e a implementação:
+\begin{itemize}
+  \item \textbf{Gemini:} utilizado para entendimento de conceitos e ferramentas em todas as fases, incluindo autômatos e minimização, estados exclusivos do Flex, transformação LL(1), diretivas do GNU Bison, tabela de símbolos por escopo e convenção de registradores do MIPS no MARS.
+  \item \textbf{ChatGPT (GPT-6.2) e Codex (GPT-6.2 Terra):} utilizados para revisar trechos específicos de código já escritos pelo grupo, conferir liberação de memória, testar casos de borda no tratamento de erros, ajustar Makefiles e revisar o texto do relatório em LaTeX.
+\end{itemize}
+
+\subsection{Prompts da análise léxica}
+
+\subsubsection*{Prompt 1: Palavras reservadas e minimização do AFD (Gemini)}
+\begin{lstlisting}
+No scanner manual de C-, vale mais criar estados separados para int e void no
+AFN ou reconhecer tudo como ID e testar depois? E na minimizacao do AFD, posso
+separar os estados finais pelo token que cada um produz?
+\end{lstlisting}
+
+\subsubsection*{Prompt 2: Revisão do scanner manual e Makefile (ChatGPT / GPT-6.2)}
+\begin{lstlisting}
+Revise o scanner-manual/scanner/src/scanner.c e o Makefile. Confere se o
+ungetc esta devolvendo certo o delimitador de ID e NUM e se o contador de
+linha nao perde nenhuma quebra.
+\end{lstlisting}
+
+\subsubsection*{Prompt 3: Comentários e posição no Flex (Gemini)}
+\begin{lstlisting}
+Como faco no Flex para ignorar comentarios /* ... */ de varias linhas e
+mostrar a linha e coluna de onde ele comecou se o arquivo acabar sem fechar?
+\end{lstlisting}
+
+\subsection{Prompts da análise sintática}
+
+\subsubsection*{Prompt 4: Transformação da gramática de expressões (Gemini)}
+\begin{lstlisting}
+Na gramatica de expressoes com potencia ^ associativa a direita, como tirar a
+recursao a esquerda de E e T e fatorar F -> P ^ F | P sem perder a
+associatividade do ^?
+\end{lstlisting}
+
+\subsubsection*{Prompt 5: Revisão de decimais no léxico de expressões (Codex / GPT-6.2 Terra)}
+\begin{lstlisting}
+Da uma olhada na funcao tokenize de parser-expressoes/src/lexer.c. Ve se
+numeros como 3.5 passam direito e se entradas quebradas tipo "3." dao erro na
+coluna certa.
+\end{lstlisting}
+
+\subsubsection*{Prompt 6: Revisão do parser LL(1) (Codex / GPT-6.2 Terra)}
+\begin{lstlisting}
+Revise o parser-expressoes/src/parser.c. Confere se a ordem em que eu empilho
+os simbolos da producao esta certa e se falta dar free em algum no quando da
+erro sintatico.
+\end{lstlisting}
+
+\subsubsection*{Prompt 7: Conflito do if/else e árvore no Bison (Gemini)}
+\begin{lstlisting}
+No GNU Bison, como resolver o conflito shift/reduce do if/else da BNF de C-
+para ligar o else ao if mais proximo, e qual e um jeito simples de montar a
+arvore com numero variavel de filhos em C?
+\end{lstlisting}
+
+\subsubsection*{Prompt 8: Revisão do Bison e Makefile no macOS (ChatGPT / GPT-6.2)}
+\begin{lstlisting}
+O make deu erro na regra "&:" no macOS e o bison do sistema nao reconhece
+"%define parse.error detailed". Tambem quero liberar os nos da arvore em
+yylval se o parse falhar. O que preciso ajustar no Makefile e no parser.y?
+\end{lstlisting}
+
+\subsection{Prompts da análise semântica e geração de código MIPS}
+
+\subsubsection*{Prompt 9: Tabela de símbolos e verificação de tipos (Gemini)}
+\begin{lstlisting}
+Em C-Minus, qual e o jeito mais simples de organizar a tabela de simbolos com
+escopo global e local para inserir, verificar e remover identificadores em
+blocos aninhados?
+\end{lstlisting}
+
+\subsubsection*{Prompt 10: Convenção MIPS para o simulador MARS (Gemini)}
+\begin{lstlisting}
+Para gerar codigo MIPS em .txt e rodar no MARS, como estruturar as secoes
+.data e .text e quais registradores ($t, $a, $v, $sp, $ra) usar em chamadas
+de funcao e vetores?
+\end{lstlisting}
+
+% ============================================================================
+\section{Conclusão}
+% ============================================================================
+
+O compilador de C- reúne o scanner Flex, o analisador sintático gerado pelo Bison, a análise semântica com tabela de símbolos e verificação de tipos, a geração de código MIPS e o tratamento de erros em todas as fases. No repositório, ele vem acompanhado dos entregáveis intermediários do scanner manual e do analisador LL(1) de expressões.
+
+Testamos 14 programas de C-, válidos e com erros léxicos, sintáticos e semânticos. O código MIPS dos programas válidos foi executado no MARS e pelo \codigo{make teste-mips}, com os resultados esperados. O código gerado não é otimizado, mas funciona para recursão, vetores e expressões de qualquer tamanho.
+
+% ============================================================================
+\section*{Referências}
+% ============================================================================
+
+\begin{itemize}
+  \item \arquivo{BNF/C-Syntax.pdf}{\textit{BNF Grammar for C-Minus}}. Gramática de referência adotada no trabalho.
+  \item Kenneth C. Louden. \textit{Compiler Construction: Principles and Practice}. Seção 2.5.1, reconhecimento de palavras reservadas.
+\end{itemize}
 
 \end{document}

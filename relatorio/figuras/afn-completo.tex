@@ -1,0 +1,72 @@
+\begin{tikzpicture}[x=1.35cm,scale=0.92,transform shape]
+  \node[estado,initial] (q0) at (0,0) {$q_0$};
+
+  % ID
+  \node[estado] (id0) at (2,4.8) {$id_0$};
+  \node[estado] (id1) at (3.5,4.8) {$id_1$};
+  \node[estado] (id2) at (5,4.8) {$id_2$};
+  \node[estado] (id3) at (6.5,5.5) {$id_3$};
+  \node[estado] (id4) at (8,5.5) {$id_4$};
+  \node[final] (id5) at (6.5,4.1) {$id_5$};
+  \node[right=18mm of id5] {\texttt{ID}};
+
+  % NUM
+  \node[estado] (num0) at (2,2.1) {$num_0$};
+  \node[estado] (num1) at (3.5,2.1) {$num_1$};
+  \node[estado] (num2) at (5,2.1) {$num_2$};
+  \node[estado] (num3) at (6.5,2.8) {$num_3$};
+  \node[estado] (num4) at (8,2.8) {$num_4$};
+  \node[final] (num5) at (6.5,1.4) {$num_5$};
+  \node[right=18mm of num5] {\texttt{NUM}};
+
+  % Símbolos
+  \node[estado] (s0) at (2,0) {$s_0$};
+  \node[final] (s1) at (4.2,0) {$s_1$};
+  \node[right=3mm of s1] {\texttt{PONTO\_VIRGULA}};
+
+  \node[estado] (a0) at (2,-1.3) {$a_0$};
+  \node[final] (a1) at (4.2,-1.3) {$a_1$};
+  \node[right=3mm of a1] {\texttt{ABRE\_COLCHETE}};
+
+  \node[estado] (f0) at (2,-2.6) {$f_0$};
+  \node[final] (f1) at (4.2,-2.6) {$f_1$};
+  \node[right=3mm of f1] {\texttt{FECHA\_COLCHETE}};
+
+  % Espaços em branco
+  \node[estado] (b0) at (2,-3.9) {$b_0$};
+  \node[final] (b1) at (4.2,-3.9) {$b_1$};
+  \node[right=3mm of b1] {\texttt{BRANCO}};
+
+  % União dos AFNs
+  \path[seta] (q0) edge node[above left] {$\varepsilon$} (id0)
+              (q0) edge node[above left] {$\varepsilon$} (num0)
+              (q0) edge node[above] {$\varepsilon$} (s0)
+              (q0) edge node[below left] {$\varepsilon$} (a0)
+              (q0) edge node[below left] {$\varepsilon$} (f0)
+              (q0) edge node[below left] {$\varepsilon$} (b0);
+
+  % Transições de ID
+  \path[seta] (id0) edge node[above] {\scriptsize\texttt{[a-zA-Z]}} (id1)
+              (id1) edge node[above] {$\varepsilon$} (id2)
+              (id2) edge node[above left] {$\varepsilon$} (id3)
+              (id2) edge node[below left] {$\varepsilon$} (id5)
+              (id3) edge node[above] {\scriptsize\texttt{[a-zA-Z]}} (id4)
+              (id4) edge[bend left=45] node[above] {$\varepsilon$} (id3)
+              (id4) edge[bend left=20] node[below] {$\varepsilon$} (id5);
+
+  % Transições de NUM
+  \path[seta] (num0) edge node[above] {\scriptsize\texttt{[0-9]}} (num1)
+              (num1) edge node[above] {$\varepsilon$} (num2)
+              (num2) edge node[above left] {$\varepsilon$} (num3)
+              (num2) edge node[below left] {$\varepsilon$} (num5)
+              (num3) edge node[above] {\scriptsize\texttt{[0-9]}} (num4)
+              (num4) edge[bend left=45] node[above] {$\varepsilon$} (num3)
+              (num4) edge[bend left=20] node[below] {$\varepsilon$} (num5);
+
+  % Transições dos símbolos e espaços em branco
+  \path[seta] (s0) edge node[above] {\texttt{;}} (s1)
+              (a0) edge node[above] {\texttt{[}} (a1)
+              (f0) edge node[above] {\texttt{]}} (f1)
+              (b0) edge node[above] {\texttt{BRANCO}} (b1)
+              (b1) edge[loop below] node {\texttt{BRANCO}} (b1);
+\end{tikzpicture}

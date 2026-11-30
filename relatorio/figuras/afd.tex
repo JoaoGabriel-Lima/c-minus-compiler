@@ -1,0 +1,29 @@
+\begin{tikzpicture}[scale=0.92,transform shape]
+  \node[estado,initial] (A) at (0,0) {$A$};
+
+  \node[final] (B) at (3,3.2) {$B$};
+  \node[final] (H) at (6,3.2) {$H$};
+
+  \node[final] (C) at (3,0.6) {$C$};
+  \node[final] (I) at (6,0.6) {$I$};
+
+  \node[final] (D) at (2,-1.7) {$D$};
+  \node[final] (E) at (4.4,-1.7) {$E$};
+  \node[final] (F) at (6.8,-1.7) {$F$};
+  \node[final] (G) at (9.4,-1.7) {$G$};
+
+  \path[seta]
+    (A) edge node[above left] {$L$} (B)
+    (B) edge node[above] {$L$} (H)
+    (H) edge[loop above] node {$L$} (H)
+
+    (A) edge node[above] {$D$} (C)
+    (C) edge node[above] {$D$} (I)
+    (I) edge[loop above] node {$D$} (I)
+
+    (A) edge node[above,sloped,pos=0.60] {\texttt{;}} (D)
+    (A) edge node[above,sloped,pos=0.62] {\texttt{[}} (E)
+    (A) edge node[above,sloped,pos=0.66] {\texttt{]}} (F)
+    (A) edge node[above,sloped,pos=0.70] {$B_r$} (G)
+    (G) edge[loop above] node {$B_r$} (G);
+\end{tikzpicture}

@@ -1,0 +1,33 @@
+\begin{tikzpicture}[node distance=1.65cm]
+  \node[estado,initial] (id0) {$id_0$};
+  \node[estado,right=of id0] (id1) {$id_1$};
+  \node[estado,right=of id1] (id2) {$id_2$};
+  \node[estado,right=of id2,yshift=8mm] (id3) {$id_3$};
+  \node[estado,right=of id3] (id4) {$id_4$};
+  \node[final,right=of id2,yshift=-8mm] (id5) {$id_5$};
+  \path[seta] (id0) edge node[above] {\small\texttt{[a-zA-Z]}} (id1)
+              (id1) edge node[above] {$\varepsilon$} (id2)
+              (id2) edge node[above left] {$\varepsilon$} (id3)
+              (id2) edge node[below left] {$\varepsilon$} (id5)
+              (id3) edge node[above] {\small\texttt{[a-zA-Z]}} (id4)
+              (id4) edge[bend left=45] node[above] {$\varepsilon$} (id3)
+              (id4) edge[bend left=20] node[below] {$\varepsilon$} (id5);
+  \node[below=4mm of id5] {\texttt{ID}};
+\end{tikzpicture}
+\par\medskip
+\begin{tikzpicture}[node distance=1.65cm]
+  \node[estado,initial] (num0) {$num_0$};
+  \node[estado,right=of num0] (num1) {$num_1$};
+  \node[estado,right=of num1] (num2) {$num_2$};
+  \node[estado,right=of num2,yshift=8mm] (num3) {$num_3$};
+  \node[estado,right=of num3] (num4) {$num_4$};
+  \node[final,right=of num2,yshift=-8mm] (num5) {$num_5$};
+  \path[seta] (num0) edge node[above] {\texttt{[0-9]}} (num1)
+              (num1) edge node[above] {$\varepsilon$} (num2)
+              (num2) edge node[above left] {$\varepsilon$} (num3)
+              (num2) edge node[below left] {$\varepsilon$} (num5)
+              (num3) edge node[above] {\texttt{[0-9]}} (num4)
+              (num4) edge[bend left=45] node[above] {$\varepsilon$} (num3)
+              (num4) edge[bend left=20] node[below] {$\varepsilon$} (num5);
+  \node[below=4mm of num5] {\texttt{NUM}};
+\end{tikzpicture}

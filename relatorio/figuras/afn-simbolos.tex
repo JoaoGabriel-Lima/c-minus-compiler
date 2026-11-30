@@ -1,0 +1,34 @@
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}[node distance=2.3cm]
+  \node[estado,initial] (s0) {$s_0$};
+  \node[final,right=of s0] (s1) {$s_1$};
+  \path[seta] (s0) edge node[above] {\texttt{;}} (s1);
+  \node[below=4mm of s1] {\texttt{PONTO\_VIRGULA}};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}[node distance=2.3cm]
+  \node[estado,initial] (a0) {$a_0$};
+  \node[final,right=of a0] (a1) {$a_1$};
+  \path[seta] (a0) edge node[above] {\texttt{[}} (a1);
+  \node[below=4mm of a1] {\texttt{ABRE\_COLCHETE}};
+\end{tikzpicture}
+\end{minipage}
+\par\medskip
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}[node distance=2.3cm]
+  \node[estado,initial] (f0) {$f_0$};
+  \node[final,right=of f0] (f1) {$f_1$};
+  \path[seta] (f0) edge node[above] {\texttt{]}} (f1);
+  \node[below=4mm of f1] {\texttt{FECHA\_COLCHETE}};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering
+\begin{tikzpicture}[node distance=2.3cm]
+  \node[estado,initial] (b0) {$b_0$};
+  \node[final,right=of b0] (b1) {$b_1$};
+  \path[seta] (b0) edge node[above] {\texttt{BRANCO}} (b1)
+              (b1) edge[loop above] node {\texttt{BRANCO}} (b1);
+  \node[below=4mm of b1] {\texttt{BRANCO}};
+\end{tikzpicture}
+\end{minipage}

@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1cm,y=0.95cm,arvore]
+\node[regraarvore] (program) at (0,0) {\codigo{program}};
+\node[regraarvore] (list) at (0,-0.9) {\codigo{declaration-list}};
+\node[regraarvore] (decl) at (0,-1.8) {\codigo{declaration}};
+\node[regraarvore] (var) at (0,-2.7) {\codigo{var-declaration}};
+\node[regraarvore] (tipo) at (-3.2,-3.8) {\codigo{type-specifier}};
+\node[folha] (int) at (-3.2,-4.8) {\codigo{INT: int}};
+\node[folha] (id) at (0,-3.8) {\codigo{ID: valor}};
+\node[folha] (pv) at (3.2,-3.8) {\codigo{PONTO\_VIRGULA: ;}};
+\path[linhaarvore] (program) edge (list) (list) edge (decl) (decl) edge (var)
+    (var) edge (tipo) edge (id) edge (pv) (tipo) edge (int);
+\end{tikzpicture}

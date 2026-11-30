@@ -1,0 +1,24 @@
+\begin{tikzpicture}[scale=0.90,transform shape]
+  \node[estado,initial] (M0) at (0,0) {$M_0$};
+
+  \node[final] (M1) at (3.4,3.0) {$M_1$};
+  \node[final] (M2) at (3.4,0.8) {$M_2$};
+
+  \node[final] (M3) at (2.0,-1.7) {$M_3$};
+  \node[final] (M4) at (4.4,-1.7) {$M_4$};
+  \node[final] (M5) at (6.8,-1.7) {$M_5$};
+  \node[final] (M6) at (9.2,-1.7) {$M_6$};
+
+  \path[seta]
+    (M0) edge node[above left] {$L$} (M1)
+    (M1) edge[loop above] node {$L$} (M1)
+
+    (M0) edge node[above] {$D$} (M2)
+    (M2) edge[loop above] node {$D$} (M2)
+
+    (M0) edge node[above,sloped,pos=0.58] {\texttt{;}} (M3)
+    (M0) edge node[above,sloped,pos=0.61] {\texttt{[}} (M4)
+    (M0) edge node[above,sloped,pos=0.65] {\texttt{]}} (M5)
+    (M0) edge node[above,sloped,pos=0.69] {$B_r$} (M6)
+    (M6) edge[loop above] node {$B_r$} (M6);
+\end{tikzpicture}
