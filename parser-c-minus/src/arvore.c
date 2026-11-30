@@ -44,7 +44,6 @@ No *criar_token(const char *tipo, const char *lexema, int linha, int coluna) {
     snprintf(rotulo, tamanho, "%s: %s (linha %d)", tipo, lexema, linha);
     No *folha = alocar_no(rotulo);
     free(rotulo);
-    /* campos novos: o semantico le estes em vez de interpretar o rotulo */
     folha->tipo_token = copiar(tipo);
     folha->lexema = copiar(lexema);
     folha->linha = linha;

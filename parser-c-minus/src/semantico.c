@@ -1,7 +1,4 @@
-/* Analisador semantico para C- sobre a arvore sintatica gerada pelo Bison.
-   A forma da arvore segue exatamente as acoes de parser.y / a BNF:
-   o rotulo de cada no interno e o nome do nao-terminal; as folhas sao os
-   tokens (campos tipo_token, lexema, linha e coluna). */
+/* Analise semantica sobre a arvore gerada pelo Bison. */
 #include "semantico.h"
 
 #include "erros.h"
@@ -12,12 +9,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* ===================== utilitarios sobre a arvore ===================== */
+/* utilitarios sobre a arvore */
 
-static int eh(const No *n, const char *regra) {          /* no interno */
+static int eh(const No *n, const char *regra) {
     return n && !n->tipo_token && strcmp(n->rotulo, regra) == 0;
 }
-static int eh_token(const No *n, const char *tipo) {     /* folha */
+static int eh_token(const No *n, const char *tipo) {
     return n && n->tipo_token && strcmp(n->tipo_token, tipo) == 0;
 }
 static int nfilhos(const No *n) {
@@ -30,7 +27,7 @@ static No *filho(const No *n, int i) {
         if (i-- == 0) return f;
     return NULL;
 }
-/* primeira folha (token) mais a esquerda: da a posicao de qualquer no */
+/* primeiro token do no, usado para a posicao do erro */
 static const No *primeiro_token(const No *n) {
     while (n && !n->tipo_token) n = n->filho;
     return n;
@@ -42,6 +39,18 @@ static const No *primeiro_token(const No *n) {
     const No *t_ = primeiro_token(no); \
     erro_registrar(ERR_SEMANTICO, t_ ? t_->linha : 0, t_ ? t_->coluna : 0, __VA_ARGS__); \
 } while (0)
+#define AVISO_TOK(tok, ...) \
+    erro_registrar(AVISO_SEMANTICO, (tok)->linha, (tok)->coluna, __VA_ARGS__)
+
+static void herdar_constante(No *destino, const No *origem) {
+    destino->eh_constante = origem->eh_constante;
+    destino->valor = origem->valor;
+}
+/* resultado em 32 bits, como no MIPS */
+static int truncar32(long long v) {
+    unsigned long long u = (unsigned long long)v & 0xFFFFFFFFull;
+    return u > INT_MAX ? (int)((long long)u - 0x100000000ll) : (int)u;
+}
 
 static const char *tipo_nome(Tipo t) {
     switch (t) {
@@ -53,7 +62,6 @@ static const char *tipo_nome(Tipo t) {
     }
 }
 
-/* Lista de nos (as listas da gramatica sao recursivas a esquerda). */
 typedef struct { No **v; int n, cap; } Lista;
 
 static void lista_add(Lista *l, No *x) {
@@ -88,15 +96,15 @@ static Tipo tipo_de(const No *type_specifier) {
     return eh_token(filho(type_specifier, 0), "INT") ? T_INT : T_VOID;
 }
 
-/* ============================ estado global ============================ */
+/* estado global */
 
-static Tipo retorno_atual;            /* funcao em analise (para 'return') */
+static Tipo retorno_atual;
 static const char *funcao_atual;
 
 static Tipo tipo_expr(No *e);
 static void visitar_stmt(No *s);
 
-/* ============================= declaracoes ============================= */
+/* declaracoes */
 
 static void mensagem_redeclaracao(const No *id, const Simbolo *anterior) {
     if (anterior->linha == 0)
@@ -166,7 +174,6 @@ static void visitar_funcao(No *f) {
     No *corpo = filho(f, 5);
     Tipo retorno = tipo_de(filho(f, 0));
 
-    /* params -> param-list | void : so param-list tem parametros */
     Lista ps = {0};
     if (eh(filho(params, 0), "param-list")) coletar_virgulas(filho(params, 0), &ps);
 
@@ -175,7 +182,7 @@ static void visitar_funcao(No *f) {
     if (anterior) {
         mensagem_redeclaracao(id, anterior);
     } else {
-        /* inserida ANTES do corpo, para permitir recursao */
+        /* inserida antes do corpo para permitir recursao */
         s = tab_inserir(id->lexema, CAT_FUNCAO, retorno, id->linha, id->coluna);
         s->nparams = ps.n;
         s->tparams = calloc(ps.n ? ps.n : 1, sizeof(Tipo));
@@ -194,20 +201,23 @@ static void visitar_funcao(No *f) {
     for (int i = 0; i < ps.n; i++) declarar_param(ps.v[i]);
     retorno_atual = retorno;
     funcao_atual = id->lexema;
-    /* parametros e locais do bloco principal compartilham o escopo da funcao */
+    /* parametros e locais do corpo ficam no mesmo escopo */
     visitar_composto(corpo, 0);
     funcao_atual = NULL;
     tab_sair();
     lista_liberar(&ps);
 }
 
-/* ============================== comandos =============================== */
+/* comandos */
 
 static void exigir_condicao(const char *construcao, const No *palavra, No *cond) {
     Tipo t = tipo_expr(cond);
     if (t != T_ERRO && t != T_INT)
         ERRO_TOK(palavra, "condicao do '%s' deve ser int, mas a expressao e %s",
                  construcao, tipo_nome(t));
+    else if (t == T_INT && cond->eh_constante && cond->valor == 0)
+        AVISO_TOK(palavra, "condicao do '%s' e sempre falsa (0): o bloco e codigo inalcancavel",
+                  construcao);
 }
 
 /* statement -> expression-stmt | compound-stmt | selection-stmt | iteration-stmt | return-stmt */
@@ -216,7 +226,7 @@ static void visitar_stmt(No *s) {
     if (eh(c, "compound-stmt")) {
         visitar_composto(c, 1);
     } else if (eh(c, "expression-stmt")) {
-        if (nfilhos(c) == 2) tipo_expr(filho(c, 0));            /* expression ; */
+        if (nfilhos(c) == 2) tipo_expr(filho(c, 0));
     } else if (eh(c, "selection-stmt")) {
         /* if ( expression ) statement [ else statement ] */
         exigir_condicao("if", filho(c, 0), filho(c, 2));
@@ -242,7 +252,7 @@ static void visitar_stmt(No *s) {
     }
 }
 
-/* ============================= expressoes ============================== */
+/* expressoes */
 
 /* var -> ID | ID [ expression ] */
 static Tipo expr_var(No *v) {
@@ -276,7 +286,11 @@ static Tipo expr_var(No *v) {
 
 /* expression -> var = expression | simple-expression */
 static Tipo expr_expression(No *e) {
-    if (nfilhos(e) == 1) return tipo_expr(filho(e, 0));
+    if (nfilhos(e) == 1) {
+        Tipo t = tipo_expr(filho(e, 0));
+        herdar_constante(e, filho(e, 0));
+        return t;
+    }
     No *alvo = filho(e, 0);
     const No *igual = filho(e, 1);
     Tipo ta = tipo_expr(alvo);
@@ -297,13 +311,17 @@ static Tipo expr_expression(No *e) {
 
 /* simple-expression -> add relop add | add
    additive-expression -> additive addop term | term
-   term -> term mulop factor | factor
-   Todas tem a mesma forma: (esq, no-do-operador, dir) ou so um filho. */
+   term -> term mulop factor | factor */
 static Tipo expr_binaria(No *n) {
-    if (nfilhos(n) == 1) return tipo_expr(filho(n, 0));
-    const No *operador = filho(filho(n, 1), 0);       /* token dentro de relop/addop/mulop */
-    Tipo l = tipo_expr(filho(n, 0));
-    Tipo r = tipo_expr(filho(n, 2));
+    if (nfilhos(n) == 1) {
+        Tipo t = tipo_expr(filho(n, 0));
+        herdar_constante(n, filho(n, 0));
+        return t;
+    }
+    const No *operador = filho(filho(n, 1), 0);
+    No *esq = filho(n, 0), *dir = filho(n, 2);
+    Tipo l = tipo_expr(esq);
+    Tipo r = tipo_expr(dir);
     if (l == T_ERRO || r == T_ERRO) return T_ERRO;
     int ruim = 0;
     if (l != T_INT) {
@@ -316,15 +334,52 @@ static Tipo expr_binaria(No *n) {
                  operador->lexema, tipo_nome(r));
         ruim = 1;
     }
-    return ruim ? T_ERRO : T_INT;
+    if (ruim) return T_ERRO;
+
+    const char *op = operador->lexema;
+    if (strcmp(op, "/") == 0 && dir->eh_constante && dir->valor == 0) {
+        ERRO_TOK(operador, "divisao por zero (o divisor e a constante 0)");
+        return T_ERRO;
+    }
+    /* dobra de constantes */
+    if (esq->eh_constante && dir->eh_constante) {
+        long long a = esq->valor, b = dir->valor, v = 0;
+        if      (!strcmp(op, "+"))  v = a + b;
+        else if (!strcmp(op, "-"))  v = a - b;
+        else if (!strcmp(op, "*"))  v = a * b;
+        else if (!strcmp(op, "/"))  v = a / b;
+        else if (!strcmp(op, "<"))  v = a < b;
+        else if (!strcmp(op, "<=")) v = a <= b;
+        else if (!strcmp(op, ">"))  v = a > b;
+        else if (!strcmp(op, ">=")) v = a >= b;
+        else if (!strcmp(op, "==")) v = a == b;
+        else if (!strcmp(op, "!=")) v = a != b;
+        n->eh_constante = 1;
+        n->valor = truncar32(v);
+    }
+    return T_INT;
 }
 
 /* factor -> ( expression ) | var | call | NUM */
 static Tipo expr_factor(No *f) {
     No *c = filho(f, 0);
-    if (eh_token(c, "ABRE_PARENTESE")) return tipo_expr(filho(f, 1));
-    if (eh_token(c, "NUM")) return T_INT;
-    return tipo_expr(c);                               /* var ou call */
+    if (eh_token(c, "ABRE_PARENTESE")) {
+        Tipo t = tipo_expr(filho(f, 1));
+        herdar_constante(f, filho(f, 1));
+        return t;
+    }
+    if (eh_token(c, "NUM")) {
+        long long v = strtoll(c->lexema, NULL, 10);
+        if (v > INT_MAX) {
+            ERRO_TOK(c, "numero '%s' nao cabe em um int de 32 bits (maximo %d)",
+                     c->lexema, INT_MAX);
+            return T_ERRO;
+        }
+        f->eh_constante = 1;
+        f->valor = (int)v;
+        return T_INT;
+    }
+    return tipo_expr(c);
 }
 
 /* call -> ID ( args )     args -> arg-list | eps */
@@ -333,7 +388,6 @@ static Tipo expr_chamada(No *call) {
     No *args = filho(call, 2);
     Lista as = {0};
     if (eh(filho(args, 0), "arg-list")) coletar_virgulas(filho(args, 0), &as);
-    /* os argumentos sao sempre analisados, mesmo se a funcao nao existir */
     for (int i = 0; i < as.n; i++) tipo_expr(as.v[i]);
 
     Tipo resultado = T_ERRO;
@@ -361,7 +415,7 @@ static Tipo expr_chamada(No *call) {
     return resultado;
 }
 
-/* Calcula (e grava em n->tipo) o tipo de qualquer no de expressao. */
+/* Calcula o tipo de uma expressao e guarda em n->tipo. */
 static Tipo tipo_expr(No *n) {
     Tipo t = T_ERRO;
     if (eh(n, "expression"))              t = expr_expression(n);
@@ -375,10 +429,10 @@ static Tipo tipo_expr(No *n) {
     return t;
 }
 
-/* ============================== programa =============================== */
+/* programa */
 
 static void predefinir_funcoes(void) {
-    /* int input(void)  e  void output(int): viram syscalls no MIPS */
+    /* int input(void) e void output(int) */
     Simbolo *in = tab_inserir("input", CAT_FUNCAO, T_INT, 0, 0);
     in->tparams = calloc(1, sizeof(Tipo));
     Simbolo *out = tab_inserir("output", CAT_FUNCAO, T_VOID, 0, 0);
@@ -387,7 +441,7 @@ static void predefinir_funcoes(void) {
     out->tparams[0] = T_INT;
 }
 
-/* declaration-list -> declaration-list declaration | declaration (nao tem eps) */
+/* declaration-list -> declaration-list declaration | declaration */
 static void coletar_declaracoes(No *lista, Lista *saida) {
     if (nfilhos(lista) == 2) {
         coletar_declaracoes(filho(lista, 0), saida);
@@ -402,7 +456,6 @@ int analisar_semantica(No *raiz, int imprimir_escopos) {
     tab_iniciar(imprimir_escopos);
     predefinir_funcoes();
 
-    /* program -> declaration-list ;  declaration -> var-declaration | fun-declaration */
     Lista decls = {0};
     coletar_declaracoes(filho(raiz, 0), &decls);
     for (int i = 0; i < decls.n; i++) {
@@ -421,6 +474,6 @@ int analisar_semantica(No *raiz, int imprimir_escopos) {
         erro_registrar(ERR_SEMANTICO, m->linha, m->coluna,
                        "a funcao 'main' nao deve receber parametros");
 
-    tab_sair();   /* escopo global; os simbolos continuam validos ate tab_liberar() */
+    tab_sair();
     return erros_do_tipo(ERR_SEMANTICO) - antes;
 }

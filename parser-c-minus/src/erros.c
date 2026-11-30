@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *copiar_texto(const char *s) {   /* strdup nao existe em -std=c11 estrito */
+static char *copiar_texto(const char *s) {
     size_t n = strlen(s) + 1;
     char *c = malloc(n);
     if (!c) { perror("Memoria insuficiente"); exit(2); }
@@ -48,7 +48,11 @@ void erro_registrar(TipoErro tipo, int linha, int coluna, const char *fmt, ...) 
     total++;
 }
 
-int erros_total(void) { return total; }
+int erros_total(void) {
+    int n = 0;
+    for (int i = 0; i < total; i++) if (lista[i].tipo != AVISO_SEMANTICO) n++;
+    return n;
+}
 
 int erros_do_tipo(TipoErro tipo) {
     int n = 0;
@@ -64,7 +68,7 @@ static const char *nome_tipo(TipoErro t) {
     }
 }
 
-/* Ordena por fase, depois linha e coluna; a ordem de registro desempata. */
+/* Ordena por fase, linha e coluna. */
 static int comparar(const void *a, const void *b) {
     const Registro *x = a, *y = b;
     if (x->tipo != y->tipo) return x->tipo - y->tipo;
@@ -73,7 +77,7 @@ static int comparar(const void *a, const void *b) {
     return x->ordem - y->ordem;
 }
 
-/* Devolve o inicio da linha n (1-based) e seu tamanho (sem \r nem \n). */
+/* Devolve o inicio da linha n e seu tamanho. */
 static const char *buscar_linha(int n, size_t *tamanho) {
     const char *p = fonte_atual;
     for (int i = 1; i < n; i++) {
@@ -103,22 +107,31 @@ void erros_imprimir(void) {
     qsort(lista, total, sizeof(*lista), comparar);
     for (int i = 0; i < total; i++) {
         const Registro *r = &lista[i];
+        const char *gravidade = r->tipo == AVISO_SEMANTICO ? "aviso" : "erro";
         if (r->linha > 0)
-            fprintf(stderr, "%s:%d:%d: erro %s: %s\n", arquivo_atual, r->linha,
-                    r->coluna, nome_tipo(r->tipo), r->mensagem);
+            fprintf(stderr, "%s:%d:%d: %s %s: %s\n", arquivo_atual, r->linha,
+                    r->coluna, gravidade, nome_tipo(r->tipo), r->mensagem);
         else
-            fprintf(stderr, "%s: erro %s: %s\n", arquivo_atual, nome_tipo(r->tipo), r->mensagem);
+            fprintf(stderr, "%s: %s %s: %s\n", arquivo_atual, gravidade,
+                    nome_tipo(r->tipo), r->mensagem);
         if (r->linha > 0) imprimir_trecho(r);
         fputc('\n', stderr);
     }
     int l = erros_do_tipo(ERR_LEXICO), s = erros_do_tipo(ERR_SINTATICO),
-        m = erros_do_tipo(ERR_SEMANTICO);
-    fprintf(stderr, "Compilacao interrompida: %d erro(s)", total);
+        m = erros_do_tipo(ERR_SEMANTICO), a = erros_do_tipo(AVISO_SEMANTICO);
+    int erros = erros_total();
+    if (!erros) {
+        fprintf(stderr, "%d aviso(s) semantico(s); a compilacao continua.\n", a);
+        return;
+    }
+    fprintf(stderr, "Compilacao interrompida: %d erro(s)", erros);
     const char *sep = " (";
     if (l) { fprintf(stderr, "%s%d lexico(s)", sep, l); sep = ", "; }
     if (s) { fprintf(stderr, "%s%d sintatico(s)", sep, s); sep = ", "; }
     if (m) { fprintf(stderr, "%s%d semantico(s)", sep, m); sep = ", "; }
-    fputs(").\n", stderr);
+    fputs(")", stderr);
+    if (a) fprintf(stderr, " e %d aviso(s)", a);
+    fputs(".\n", stderr);
 }
 
 void erros_liberar(void) {

@@ -8,23 +8,23 @@ typedef enum { CAT_VAR, CAT_VETOR, CAT_PARAM, CAT_PARAM_VETOR, CAT_FUNCAO } Cate
 typedef struct Simbolo {
     char *nome;
     Categoria cat;
-    Tipo tipo;            /* tipo da variavel ou tipo de retorno da funcao */
-    int linha, coluna;    /* posicao da declaracao (linha 0 = predefinida)   */
-    int tamanho;          /* vetores                                        */
-    int nparams;          /* funcoes                                        */
-    Tipo *tparams;        /* funcoes: T_INT ou T_VETOR por parametro        */
-    int nivel;            /* 0 = global                                     */
-    int offset;           /* deslocamento em relacao ao $fp (gerador MIPS)   */
-    struct Simbolo *prox_escopo;  /* lista do escopo (ordem de declaracao)  */
-    struct Simbolo *prox_todos;   /* lista de todos (dona da memoria)       */
+    Tipo tipo;            /* na funcao, tipo de retorno */
+    int linha, coluna;    /* linha 0 = funcao predefinida */
+    int tamanho;
+    int nparams;
+    Tipo *tparams;
+    int nivel;            /* 0 = global */
+    int offset;           /* posicao em relacao ao $fp */
+    struct Simbolo *prox_escopo;
+    struct Simbolo *prox_todos;
 } Simbolo;
 
 void tab_iniciar(int imprimir_escopos);
 void tab_entrar(const char *rotulo);
 void tab_sair(void);
 Simbolo *tab_inserir(const char *nome, Categoria cat, Tipo tipo, int linha, int coluna);
-Simbolo *tab_buscar_local(const char *nome);   /* so no escopo atual       */
-Simbolo *tab_buscar(const char *nome);         /* do mais interno ao global */
-void tab_liberar(void);                        /* libera todos os simbolos  */
+Simbolo *tab_buscar_local(const char *nome);
+Simbolo *tab_buscar(const char *nome);
+void tab_liberar(void);
 
 #endif

@@ -11,7 +11,7 @@ typedef struct Escopo {
     char *rotulo;
 } Escopo;
 
-static char *copiar_texto(const char *s) {   /* strdup nao existe em -std=c11 estrito */
+static char *copiar_texto(const char *s) {
     size_t n = strlen(s) + 1;
     char *c = malloc(n);
     if (!c) { perror("Memoria insuficiente"); exit(2); }
@@ -59,7 +59,7 @@ static const char *nome_cat(Categoria c) {
 }
 
 static void imprimir_escopo(const Escopo *e) {
-    if (!e->primeiro && strcmp(e->rotulo, "bloco") == 0) return;  /* bloco sem declaracoes */
+    if (!e->primeiro && strcmp(e->rotulo, "bloco") == 0) return;
     printf("Escopo %d (%s)\n", e->nivel, e->rotulo);
     if (!e->primeiro) { puts("  (vazio)\n"); return; }
     printf("  %-14s %-16s %-7s %s\n", "nome", "categoria", "tipo", "detalhe");

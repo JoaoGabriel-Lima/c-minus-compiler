@@ -14,7 +14,7 @@ extern int yyparse(void);
 
 No *raiz_sintatica = NULL;
 
-/* NOVO: le o arquivo inteiro para o modulo de erros poder mostrar a linha com o erro. */
+/* Le o arquivo inteiro para mostrar a linha do erro. */
 static char *ler_arquivo(const char *caminho) {
     FILE *f = fopen(caminho, "r");
     if (!f) return NULL;
@@ -35,26 +35,28 @@ static char *ler_arquivo(const char *caminho) {
 }
 
 static void uso(const char *programa) {
-    fprintf(stderr, "Uso: %s [--tipos] [--simbolos] [--sem-arvore] [--sem-mips] [-o saida.asm] <arquivo.cm>\n", programa);
+    fprintf(stderr, "Uso: %s [--tipos] [--simbolos] [--sem-arvore] [--sem-mips] [-o saida.txt] <arquivo.cm>\n", programa);
     fputs("  --tipos       mostra, na arvore, o tipo calculado pelo semantico\n", stderr);
     fputs("  --simbolos    mostra a tabela de simbolos de cada escopo\n", stderr);
     fputs("  --sem-arvore  nao imprime a arvore sintatica\n", stderr);
     fputs("  --sem-mips    nao gera o codigo MIPS\n", stderr);
-    fputs("  -o arquivo    arquivo .asm de saida (padrao: <nome-do-fonte>.asm na pasta atual)\n", stderr);
+    fputs("  (avisos semanticos, como codigo inalcancavel, nao impedem a geracao)\n", stderr);
+    fputs("  -o arquivo    arquivo MIPS de saida (padrao: <nome-do-fonte>.txt na pasta atual)\n", stderr);
 }
 
-/* nome padrao da saida: nome do fonte sem pasta e sem extensao + ".asm" */
+/* Saida padrao: nome do fonte com extensao .txt */
 static char *caminho_padrao(const char *fonte) {
     const char *base = fonte;
     for (const char *p = fonte; *p; p++)
         if (*p == '/' || *p == '\\') base = p + 1;
     size_t n = strlen(base);
     const char *ponto = strrchr(base, '.');
+    const char *sufixo = ponto && strcmp(ponto, ".txt") == 0 ? "_mips.txt" : ".txt";
     if (ponto) n = (size_t)(ponto - base);
-    char *saida = malloc(n + 5);
+    char *saida = malloc(n + strlen(sufixo) + 1);
     if (!saida) { perror("Memoria insuficiente"); exit(2); }
     memcpy(saida, base, n);
-    strcpy(saida + n, ".asm");
+    strcpy(saida + n, sufixo);
     return saida;
 }
 
@@ -82,18 +84,20 @@ int main(int argc, char **argv) {
     }
     erros_iniciar(caminho, fonte);
 
-    /* 1) analise lexica + sintatica (o scanner e chamado pelo parser) */
+    /* analise lexica e sintatica */
     int resultado = yyparse();
     fclose(yyin);
     if ((resultado != 0 || erro_lexico) && erros_total() == 0)
         erro_registrar(ERR_SINTATICO, 0, 0, "falha na analise sintatica");
 
-    /* 2) analise semantica: so roda se nao houve erro lexico/sintatico */
+    /* analise semantica */
     if (erros_total() == 0 && raiz_sintatica)
         analisar_semantica(raiz_sintatica, mostrar_simbolos);
 
     int codigo_valido = erros_total() == 0;
     if (codigo_valido) {
+        fflush(stdout);
+        erros_imprimir();
         puts("Resultado: CODIGO VALIDO.");
         puts("(analises lexica, sintatica e semantica sem erros)");
         if (mostrar_arvore) {
@@ -102,11 +106,12 @@ int main(int argc, char **argv) {
             else               imprimir_arvore(raiz_sintatica);
         }
     } else {
-        erros_imprimir();                       /* erros em stderr, ja formatados */
+        fflush(stdout);
+        erros_imprimir();
         puts("Resultado: CODIGO INVALIDO.");
     }
 
-    /* 3) geracao de codigo MIPS: so se o programa e valido */
+    /* geracao de codigo MIPS */
     if (codigo_valido && gerar_codigo) {
         char *padrao = saida_asm ? NULL : caminho_padrao(caminho);
         const char *destino = saida_asm ? saida_asm : padrao;

@@ -1,14 +1,7 @@
-/* Gerador de codigo MIPS para C-, sobre a arvore do Bison anotada pelo semantico.
-
-   Estrategia (simples e correta, sem otimizacao):
-   - toda expressao deixa o resultado em $t0; temporarios vao para a pilha;
-   - chamada: argumentos empilhados na ordem (o 1o fica no endereco mais alto),
-     'jal', e quem chama desempilha os argumentos; retorno em $v0;
-   - quadro da funcao:   fp+8+4*k  parametros      fp+4  $ra salvo
-                         fp+0      $fp antigo      fp-4... variaveis locais
-   - globais na secao .data; vetores locais ficam no quadro; um parametro vetor
-     guarda o ENDERECO do vetor;
-   - input -> syscall 5; output -> syscall 1 (+ quebra de linha). */
+/* Geracao de codigo MIPS.
+   Toda expressao deixa o resultado em $t0 e os valores intermediarios vao
+   para a pilha. Quadro da funcao: parametros em $fp+8, $ra em $fp+4,
+   $fp antigo em $fp+0 e variaveis locais a partir de $fp-4. */
 #include "gerador.h"
 
 #include "simbolos.h"
@@ -22,7 +15,7 @@ static FILE *out;
 static int contador_rotulos;
 static const char *funcao_atual;
 
-/* ---------- utilitarios sobre a arvore (iguais aos do semantico) ---------- */
+/* funcoes auxiliares da arvore */
 
 static int eh(const No *n, const char *regra) { return n && !n->tipo_token && strcmp(n->rotulo, regra) == 0; }
 static int eh_token(const No *n, const char *tipo) { return n && n->tipo_token && strcmp(n->tipo_token, tipo) == 0; }
@@ -51,15 +44,15 @@ static void coletar_declaracoes(No *lista, Lista *saida) {
     else lista_add(saida, filho(lista, 0));
 }
 
-/* ------------------------------- emissao ---------------------------------- */
+/* emissao */
 
-static void emit(const char *fmt, ...) {            /* instrucao (indentada) */
+static void emit(const char *fmt, ...) {
     va_list ap;
     fputs("    ", out);
     va_start(ap, fmt); vfprintf(out, fmt, ap); va_end(ap);
     fputc('\n', out);
 }
-static void emit_rotulo(const char *fmt, ...) {     /* rotulo "xxx:" */
+static void emit_rotulo(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt); vfprintf(out, fmt, ap); va_end(ap);
     fputs(":\n", out);
@@ -68,39 +61,39 @@ static int novo_rotulo(void) { return ++contador_rotulos; }
 static void push_t0(void) { emit("addiu $sp, $sp, -4"); emit("sw $t0, 0($sp)"); }
 static void pop(const char *reg) { emit("lw %s, 0($sp)", reg); emit("addiu $sp, $sp, 4"); }
 
-/* --------------------------- acesso a variaveis --------------------------- */
+/* acesso a variaveis */
 
 static int eh_vetor(const Simbolo *s) { return s->cat == CAT_VETOR || s->cat == CAT_PARAM_VETOR; }
 
-/* endereco-base de um vetor no registrador reg */
+/* endereco do vetor em reg */
 static void endereco_base(const Simbolo *s, const char *reg) {
-    if (s->cat == CAT_PARAM_VETOR)  emit("lw %s, %d($fp)", reg, s->offset);   /* parametro guarda o endereco */
+    if (s->cat == CAT_PARAM_VETOR)  emit("lw %s, %d($fp)", reg, s->offset);
     else if (s->nivel == 0)         emit("la %s, g_%s", reg, s->nome);
     else                            emit("addiu %s, $fp, %d", reg, s->offset);
 }
-static void carregar_escalar(const Simbolo *s) {        /* valor -> $t0 */
+static void carregar_escalar(const Simbolo *s) {
     if (s->nivel == 0) { emit("la $t2, g_%s", s->nome); emit("lw $t0, 0($t2)"); }
     else               emit("lw $t0, %d($fp)", s->offset);
 }
-static void armazenar_escalar(const Simbolo *s) {       /* $t0 -> variavel */
+static void armazenar_escalar(const Simbolo *s) {
     if (s->nivel == 0) { emit("la $t2, g_%s", s->nome); emit("sw $t0, 0($t2)"); }
     else               emit("sw $t0, %d($fp)", s->offset);
 }
 
-/* ------------------------------- expressoes ------------------------------- */
+/* expressoes */
 
 static void gerar_expr(No *e);
 
 static void gerar_var(No *v) {
     Simbolo *s = v->simbolo;
-    if (nfilhos(v) == 4) {                              /* v[i] */
+    if (nfilhos(v) == 4) {
         gerar_expr(filho(v, 2));
         emit("sll $t0, $t0, 2");
         endereco_base(s, "$t1");
         emit("addu $t2, $t1, $t0");
         emit("lw $t0, 0($t2)");
     } else if (eh_vetor(s)) {
-        endereco_base(s, "$t0");                        /* vetor inteiro: passa o endereco */
+        endereco_base(s, "$t0");
     } else {
         carregar_escalar(s);
     }
@@ -109,7 +102,7 @@ static void gerar_var(No *v) {
 static void gerar_atribuicao(No *e) {
     No *alvo = filho(e, 0);
     Simbolo *s = alvo->simbolo;
-    if (nfilhos(alvo) == 4) {                           /* v[i] = expr */
+    if (nfilhos(alvo) == 4) {
         gerar_expr(filho(e, 2));
         push_t0();
         gerar_expr(filho(alvo, 2));
@@ -119,7 +112,7 @@ static void gerar_atribuicao(No *e) {
         pop("$t3");
         emit("sw $t3, 0($t2)");
         emit("move $t0, $t3");
-    } else {                                            /* x = expr */
+    } else {
         gerar_expr(filho(e, 2));
         armazenar_escalar(s);
     }
@@ -130,7 +123,7 @@ static void gerar_binaria(No *n) {
     gerar_expr(filho(n, 0));
     push_t0();
     gerar_expr(filho(n, 2));
-    pop("$t1");                                         /* $t1 = esquerda, $t0 = direita */
+    pop("$t1");
     if      (!strcmp(op, "+"))  emit("addu $t0, $t1, $t0");
     else if (!strcmp(op, "-"))  emit("subu $t0, $t1, $t0");
     else if (!strcmp(op, "*"))  emit("mul $t0, $t1, $t0");
@@ -150,16 +143,16 @@ static void gerar_chamada(No *c) {
     if (eh(filho(args, 0), "arg-list")) coletar_virgulas(filho(args, 0), &as);
     const Simbolo *s = c->simbolo;
 
-    if (s && s->linha == 0 && !strcmp(id->lexema, "input")) {          /* int input(void) */
+    if (s && s->linha == 0 && !strcmp(id->lexema, "input")) {
         emit("li $v0, 5");
         emit("syscall");
         emit("move $t0, $v0");
-    } else if (s && s->linha == 0 && !strcmp(id->lexema, "output")) {  /* void output(int) */
+    } else if (s && s->linha == 0 && !strcmp(id->lexema, "output")) {
         gerar_expr(as.v[0]);
         emit("move $a0, $t0");
         emit("li $v0, 1");
         emit("syscall");
-        emit("li $a0, 10");                                            /* quebra de linha */
+        emit("li $a0, 10");
         emit("li $v0, 11");
         emit("syscall");
     } else {
@@ -172,6 +165,10 @@ static void gerar_chamada(No *c) {
 }
 
 static void gerar_expr(No *n) {
+    if (n->eh_constante) {
+        emit("li $t0, %d", n->valor);
+        return;
+    }
     if (eh(n, "expression")) {
         if (nfilhos(n) == 1) gerar_expr(filho(n, 0));
         else                 gerar_atribuicao(n);
@@ -181,7 +178,6 @@ static void gerar_expr(No *n) {
     } else if (eh(n, "factor")) {
         No *c = filho(n, 0);
         if (eh_token(c, "ABRE_PARENTESE")) gerar_expr(filho(n, 1));
-        else if (eh_token(c, "NUM"))       emit("li $t0, %ld", strtol(c->lexema, NULL, 10));
         else                               gerar_expr(c);
     } else if (eh(n, "var")) {
         gerar_var(n);
@@ -190,13 +186,13 @@ static void gerar_expr(No *n) {
     }
 }
 
-/* -------------------------------- comandos -------------------------------- */
+/* comandos */
 
 static void gerar_stmt(No *s);
 
 static void gerar_composto(No *c) {
     Lista cmds = {0};
-    coletar_sequencia(filho(c, 2), &cmds);              /* declaracoes locais nao geram codigo */
+    coletar_sequencia(filho(c, 2), &cmds);
     for (int i = 0; i < cmds.n; i++) gerar_stmt(cmds.v[i]);
     lista_liberar(&cmds);
 }
@@ -236,13 +232,13 @@ static void gerar_stmt(No *s) {
             gerar_expr(filho(c, 1));
             emit("move $v0, $t0");
         }
-        emit("j f_%s_fim", funcao_atual);
+        emit("j fim_%s", funcao_atual);
     }
 }
 
-/* ------------------------- funcoes e programa ----------------------------- */
+/* funcoes e programa */
 
-static int cursor;                                      /* proximo deslocamento negativo */
+static int cursor;
 
 static void offsets_stmt(No *s);
 
@@ -276,7 +272,6 @@ static void gerar_funcao(No *f) {
     Lista ps = {0};
     if (eh(filho(params, 0), "param-list")) coletar_virgulas(filho(params, 0), &ps);
 
-    /* deslocamentos: parametros acima do $fp, locais abaixo */
     for (int i = 0; i < ps.n; i++)
         if (ps.v[i]->simbolo) ps.v[i]->simbolo->offset = 8 + 4 * (ps.n - 1 - i);
     cursor = 0;
@@ -292,7 +287,7 @@ static void gerar_funcao(No *f) {
     emit("move $fp, $sp");
     if (quadro) emit("addiu $sp, $sp, -%d", quadro);
     gerar_composto(filho(f, 5));
-    emit_rotulo("f_%s_fim", id->lexema);
+    emit_rotulo("fim_%s", id->lexema);
     emit("move $sp, $fp");
     emit("lw $fp, 0($sp)");
     emit("lw $ra, 4($sp)");
