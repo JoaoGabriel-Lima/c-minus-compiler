@@ -27,7 +27,7 @@ Os componentes executáveis seguem o mesmo padrão: fontes editáveis em `src/`,
 
 A gramática utilizada está no documento [BNF Grammar for C-Minus](BNF/C-Syntax.pdf).
 
-O [relatório do trabalho](relatorio/relatorio-compiladores.pdf) reúne a análise léxica da primeira entrega, a tabela LL(1) do item 1 e a integração entre Flex e Bison do item 2.
+O [relatório do trabalho](relatorio/) reúne todas as etapas: análise léxica, tabela LL(1) do item 1, integração entre Flex e Bison do item 2, análise semântica e geração de código MIPS. A pasta `relatorio/` contém o mesmo projeto LaTeX do Overleaf e o PDF compilado.
 
 ## Scanner Manual
 
@@ -418,6 +418,19 @@ make -C parser-c-minus
 No EX1, a árvore mostra as declarações de função, o vetor e a chamada `soma(i, 1)` dentro do `while`. No EX2, mostra a comparação `x >= y` e os dois ramos do `if/else`. [Saída do EX1](parser-c-minus/exemplos/saida/EX1_OUT_funcoes-vetores.txt) · [Saída do EX2](parser-c-minus/exemplos/saida/EX2_OUT_condicoes-retorno.txt)
 
 No EX3, falta `;` depois de `int valor`. O próximo `valor`, na linha 5, é o ponto em que o parser percebe o erro. Ali, a declaração ainda pode continuar com `[` ou terminar com `;`. [Saída do EX3](parser-c-minus/exemplos/saida/EX3_OUT_erro-sintatico.txt)
+
+## Análise semântica e geração de código MIPS
+
+Sobre a árvore do Bison, a análise semântica monta a tabela de símbolos (pilha de escopos) e verifica declarações, escopos e tipos. Se o programa não tiver erros, o gerador produz código MIPS em `.txt`, que roda no simulador MARS. Detalhes, opções e a lista completa de exemplos estão no [README do compilador](parser-c-minus/README.md).
+
+```bash
+make -C parser-c-minus
+cd parser-c-minus
+./bin/analisador --simbolos --sem-arvore exemplos/entrada/EX4_IN_vetores-escopos.cm
+./bin/analisador exemplos/entrada/EX7_IN_erros-semanticos.cm
+./bin/analisador -o fatorial.txt exemplos/entrada/EX5_IN_fatorial-recursivo.cm
+make teste-mips
+```
 
 ## Uso de IA
 
