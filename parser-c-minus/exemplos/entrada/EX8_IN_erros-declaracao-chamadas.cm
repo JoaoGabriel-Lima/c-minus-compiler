@@ -1,0 +1,17 @@
+int z[0];
+
+int g(void x) { return 1; }
+
+void main(void) {
+    int a;
+    int v[2];
+    a = depois(1);
+    a = main;
+    a = v[nadab()];
+    output(a, a);
+    output(v);
+    a = (1 + 2) * input(3);
+}
+
+int depois(int n) { return n; }
+void nadab(void) { }

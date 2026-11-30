@@ -6,6 +6,7 @@
 %{
 #include <stdio.h>
 #include "parser.tab.h"
+#include "erros.h"
 
 int erro_lexico = 0;
 static int linha = 1, coluna = 1;
@@ -27,7 +28,7 @@ static void atualizar_posicao(const char *texto, int tamanho) {
 }
 
 #define YY_USER_ACTION atualizar_posicao(yytext, yyleng);
-#define TOKEN(T) do { yylval.no = criar_token(#T, yytext, yylloc.first_line); return T; } while (0)
+#define TOKEN(T) do { yylval.no = criar_token(#T, yytext, yylloc.first_line, yylloc.first_column); return T; } while (0)
 %}
 
 LETRA       [a-zA-Z]
@@ -52,8 +53,8 @@ BRANCO      [ \t\r]+
 <COMENTARIO>\n      { }
 <COMENTARIO>.       { }
 <COMENTARIO><<EOF>> {
-    fprintf(stderr, "Erro lexico na linha %d, coluna %d: comentario nao fechado.\n",
-            linha_comentario, coluna_comentario);
+    erro_registrar(ERR_LEXICO, linha_comentario, coluna_comentario,
+                   "comentario nao fechado (iniciado aqui)");
     erro_lexico = 1;
     return INVALIDO;
 }
@@ -82,8 +83,13 @@ BRANCO      [ \t\r]+
 \n          { }
 
 . {
-    fprintf(stderr, "Erro lexico na linha %d, coluna %d: caractere invalido '%s'.\n",
-            yylloc.first_line, yylloc.first_column, yytext);
+    unsigned char c = (unsigned char)yytext[0];
+    if (c >= 32 && c < 127)
+        erro_registrar(ERR_LEXICO, yylloc.first_line, yylloc.first_column,
+                       "caractere invalido '%c'", c);
+    else
+        erro_registrar(ERR_LEXICO, yylloc.first_line, yylloc.first_column,
+                       "caractere invalido (byte 0x%02X)", c);
     erro_lexico = 1;
     return INVALIDO;
 }

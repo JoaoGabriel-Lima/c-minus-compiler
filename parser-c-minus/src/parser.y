@@ -5,7 +5,10 @@
 }
 %{
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "arvore.h"
+#include "erros.h"
 
 extern int yylex(void);
 extern int erro_lexico;
@@ -213,8 +216,34 @@ arg_list
 
 %%
 
+/* Troca trechos do texto padrao do Bison (ingles) por portugues. */
+static char *substituir(char *texto, const char *de, const char *para) {
+    size_t n_de = strlen(de), n_para = strlen(para), cont = 0;
+    for (char *p = texto; (p = strstr(p, de)); p += n_de) cont++;
+    char *saida = malloc(strlen(texto) + cont * (n_para > n_de ? n_para - n_de : 0) + 1);
+    if (!saida) { perror("Memoria insuficiente"); exit(2); }
+    char *w = saida, *p = texto, *achou;
+    while ((achou = strstr(p, de))) {
+        memcpy(w, p, achou - p); w += achou - p;
+        memcpy(w, para, n_para); w += n_para;
+        p = achou + n_de;
+    }
+    strcpy(w, p);
+    free(texto);
+    return saida;
+}
+
 void yyerror(const char *mensagem) {
-    if (!erro_lexico)
-        fprintf(stderr, "Erro sintatico na linha %d, coluna %d: %s.\n",
-                yylloc.first_line, yylloc.first_column, mensagem);
+    /* erro lexico gera erros sintaticos em cascata: so o lexico e mostrado */
+    if (erro_lexico) return;
+    char *msg = malloc(strlen(mensagem) + 1);
+    if (!msg) { perror("Memoria insuficiente"); exit(2); }
+    strcpy(msg, mensagem);
+    msg = substituir(msg, "syntax error, unexpected ", "token inesperado ");
+    msg = substituir(msg, "syntax error", "erro de sintaxe");
+    msg = substituir(msg, ", expecting ", ", esperado: ");
+    msg = substituir(msg, " or ", " ou ");
+    msg = substituir(msg, "end of file", "fim do arquivo");
+    erro_registrar(ERR_SINTATICO, yylloc.first_line, yylloc.first_column, "%s", msg);
+    free(msg);
 }

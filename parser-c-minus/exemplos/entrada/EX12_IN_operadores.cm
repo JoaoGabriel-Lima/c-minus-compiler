@@ -1,0 +1,11 @@
+void main(void) {
+    int a;
+    int b;
+    a = 7; b = 3;
+    output(a + b);  output(a - b);  output(b - a);  output(a * b);
+    output(a / b);  output((0 - 7) / 2);  output(7 / (0 - 2));
+    output(a < b);  output(a > b);  output(a <= 7);  output(a >= 8);
+    output(a == 7); output(a == b); output(a != b); output(a != 7);
+    output(2 + 3 * 4);  output((2 + 3) * 4);  output(10 - 4 - 3);  output(100 / 5 / 2);
+    output((1 < 2) == 1);
+}

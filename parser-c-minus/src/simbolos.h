@@ -14,6 +14,7 @@ typedef struct Simbolo {
     int nparams;          /* funcoes                                        */
     Tipo *tparams;        /* funcoes: T_INT ou T_VETOR por parametro        */
     int nivel;            /* 0 = global                                     */
+    int offset;           /* deslocamento em relacao ao $fp (gerador MIPS)   */
     struct Simbolo *prox_escopo;  /* lista do escopo (ordem de declaracao)  */
     struct Simbolo *prox_todos;   /* lista de todos (dona da memoria)       */
 } Simbolo;

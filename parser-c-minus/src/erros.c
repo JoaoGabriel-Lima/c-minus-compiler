@@ -5,6 +5,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+static char *copiar_texto(const char *s) {   /* strdup nao existe em -std=c11 estrito */
+    size_t n = strlen(s) + 1;
+    char *c = malloc(n);
+    if (!c) { perror("Memoria insuficiente"); exit(2); }
+    memcpy(c, s, n);
+    return c;
+}
+
 typedef struct {
     TipoErro tipo;
     int linha, coluna;
@@ -36,7 +44,7 @@ void erro_registrar(TipoErro tipo, int linha, int coluna, const char *fmt, ...) 
     va_end(ap);
     Registro *r = &lista[total];
     r->tipo = tipo; r->linha = linha; r->coluna = coluna; r->ordem = total;
-    r->mensagem = strdup(buf);
+    r->mensagem = copiar_texto(buf);
     total++;
 }
 

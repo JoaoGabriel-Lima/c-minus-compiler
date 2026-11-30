@@ -11,6 +11,14 @@ typedef struct Escopo {
     char *rotulo;
 } Escopo;
 
+static char *copiar_texto(const char *s) {   /* strdup nao existe em -std=c11 estrito */
+    size_t n = strlen(s) + 1;
+    char *c = malloc(n);
+    if (!c) { perror("Memoria insuficiente"); exit(2); }
+    memcpy(c, s, n);
+    return c;
+}
+
 static const char *tipo_nome(Tipo t) {
     switch (t) {
         case T_INT:   return "int";
@@ -36,7 +44,7 @@ void tab_entrar(const char *rotulo) {
     if (!e) { perror("Memoria insuficiente"); exit(2); }
     e->pai = atual;
     e->nivel = atual ? atual->nivel + 1 : 0;
-    e->rotulo = strdup(rotulo);
+    e->rotulo = copiar_texto(rotulo);
     atual = e;
 }
 
@@ -97,7 +105,7 @@ Simbolo *tab_buscar(const char *nome) {
 Simbolo *tab_inserir(const char *nome, Categoria cat, Tipo tipo, int linha, int coluna) {
     Simbolo *s = calloc(1, sizeof(*s));
     if (!s) { perror("Memoria insuficiente"); exit(2); }
-    s->nome = strdup(nome);
+    s->nome = copiar_texto(nome);
     s->cat = cat; s->tipo = tipo; s->linha = linha; s->coluna = coluna;
     s->nivel = atual->nivel;
     if (atual->ultimo) atual->ultimo->prox_escopo = s; else atual->primeiro = s;
