@@ -1,0 +1,17 @@
+/* Constantes dobradas em tempo de compilacao e aviso de codigo inalcancavel.
+   O aviso nao impede a geracao do MIPS. */
+void main(void) {
+    int x;
+    int y;
+    x = (2 + 3) * 4;          /* vira 'li $t0, 20' no MIPS  */
+    y = 100 / 5 / 2 - 1;      /* vira 'li $t0, 9'           */
+    if (0) {                  /* aviso: condicao sempre falsa */
+        output(999);
+    }
+    while (1 > 2) {           /* aviso: 1 > 2 e constante 0   */
+        x = x + 1;
+    }
+    output(x);
+    output(y);
+    output(x * y);
+}

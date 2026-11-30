@@ -1,0 +1,9 @@
+/* Erros detectados com os valores constantes calculados pelo semantico. */
+void main(void) {
+    int a;
+    int b;
+    a = 10 / 0;               /* divisor constante 0                   */
+    b = a / (5 - 5);          /* 5 - 5 e dobrado para 0: tambem e erro */
+    a = 99999999999;          /* nao cabe em int de 32 bits            */
+    b = a / 2;                /* ok: divisor diferente de zero         */
+}

@@ -1,2 +1,6 @@
-Erro sintatico na linha 5, coluna 5: syntax error, unexpected identificador, expecting ; or [.
+exemplos/entrada/EX3_IN_erro-sintatico.cm:5:5: erro sintatico: token inesperado identificador, esperado: ; ou [
+    5 |     valor = 10;
+      |     ^
+
+Compilacao interrompida: 1 erro(s) (1 sintatico(s)).
 Resultado: CODIGO INVALIDO.

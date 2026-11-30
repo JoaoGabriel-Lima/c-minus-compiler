@@ -1,0 +1,688 @@
+Resultado: CODIGO VALIDO.
+(analises lexica, sintatica e semantica sem erros)
+
+=== ARVORE SINTATICA ===
+program
+`-- declaration-list
+    `-- declaration
+        `-- fun-declaration
+            |-- type-specifier
+            |   `-- VOID: void (linha 1)
+            |-- ID: main (linha 1)
+            |-- ABRE_PARENTESE: ( (linha 1)
+            |-- params
+            |   `-- VOID: void (linha 1)
+            |-- FECHA_PARENTESE: ) (linha 1)
+            `-- compound-stmt
+                |-- ABRE_CHAVE: { (linha 1)
+                |-- local-declarations
+                |   |-- local-declarations
+                |   |   |-- local-declarations
+                |   |   |   `-- eps
+                |   |   `-- var-declaration
+                |   |       |-- type-specifier
+                |   |       |   `-- INT: int (linha 2)
+                |   |       |-- ID: a (linha 2)
+                |   |       `-- PONTO_VIRGULA: ; (linha 2)
+                |   `-- var-declaration
+                |       |-- type-specifier
+                |       |   `-- INT: int (linha 3)
+                |       |-- ID: b (linha 3)
+                |       `-- PONTO_VIRGULA: ; (linha 3)
+                |-- statement-list
+                |   |-- statement-list
+                |   |   |-- statement-list
+                |   |   |   |-- statement-list
+                |   |   |   |   |-- statement-list
+                |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |-- statement-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- eps
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   |-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   |   `-- ID: a (linha 4)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   |-- ATRIBUICAO: = (linha 4)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- NUM: 7 (linha 4)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 4)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   |-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   |   `-- ID: b (linha 4)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   |-- ATRIBUICAO: = (linha 4)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- NUM: 3 (linha 4)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 4)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |               `-- ID: a (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |-- addop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |   `-- MAIS: + (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                               `-- ID: b (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |               `-- ID: a (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |-- addop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |   `-- MENOS: - (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                               `-- ID: b (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |               `-- ID: b (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |-- addop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   |   `-- MENOS: - (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                               `-- ID: a (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |   `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |           `-- ID: a (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |-- mulop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |   `-- MULTIPLICACAO: * (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                               `-- ID: b (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 5)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |   `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |           `-- ID: a (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |-- mulop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |   `-- DIVISAO: / (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                               `-- ID: b (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |   `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |-- ABRE_PARENTESE: ( (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |           |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |           |   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |           |       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |           |           `-- NUM: 0 (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |           |-- addop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |           |   `-- MENOS: - (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       |                   `-- NUM: 7 (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       `-- FECHA_PARENTESE: ) (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |-- mulop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |   `-- DIVISAO: / (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- NUM: 2 (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |   `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |       `-- NUM: 7 (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |-- mulop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       |   `-- DIVISAO: / (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |-- ABRE_PARENTESE: ( (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |           |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |           |   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |           |       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |           |           `-- NUM: 0 (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |           |-- addop
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |           |   `-- MENOS: - (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           |                   `-- NUM: 2 (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- FECHA_PARENTESE: ) (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 6)
+                |   |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |               `-- ID: a (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |-- relop
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |   `-- MENOR: < (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       |                               `-- ID: b (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |               `-- ID: a (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |-- relop
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |               |   `-- MAIOR: > (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       |                               `-- ID: b (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |   |           |                       |               |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |           |                       |               |   `-- term
+                |   |   |   |   |   |   |   |   |   |   |           |                       |               |       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |           |                       |               |           `-- var
+                |   |   |   |   |   |   |   |   |   |   |           |                       |               |               `-- ID: a (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |           |                       |               |-- relop
+                |   |   |   |   |   |   |   |   |   |   |           |                       |               |   `-- MENOR_IGUAL: <= (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |   |           |                       |                           `-- NUM: 7 (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 7)
+                |   |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 7)
+                |   |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 7)
+                |   |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 7)
+                |   |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |   |           |                       |               |-- additive-expression
+                |   |   |   |   |   |   |   |   |   |           |                       |               |   `-- term
+                |   |   |   |   |   |   |   |   |   |           |                       |               |       `-- factor
+                |   |   |   |   |   |   |   |   |   |           |                       |               |           `-- var
+                |   |   |   |   |   |   |   |   |   |           |                       |               |               `-- ID: a (linha 7)
+                |   |   |   |   |   |   |   |   |   |           |                       |               |-- relop
+                |   |   |   |   |   |   |   |   |   |           |                       |               |   `-- MAIOR_IGUAL: >= (linha 7)
+                |   |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |   |           |                       |                           `-- NUM: 8 (linha 7)
+                |   |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 7)
+                |   |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 7)
+                |   |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 8)
+                |   |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 8)
+                |   |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |   |           |                       |               |-- additive-expression
+                |   |   |   |   |   |   |   |   |           |                       |               |   `-- term
+                |   |   |   |   |   |   |   |   |           |                       |               |       `-- factor
+                |   |   |   |   |   |   |   |   |           |                       |               |           `-- var
+                |   |   |   |   |   |   |   |   |           |                       |               |               `-- ID: a (linha 8)
+                |   |   |   |   |   |   |   |   |           |                       |               |-- relop
+                |   |   |   |   |   |   |   |   |           |                       |               |   `-- IGUAL: == (linha 8)
+                |   |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |   |           |                       |                           `-- NUM: 7 (linha 8)
+                |   |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 8)
+                |   |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 8)
+                |   |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |   |           |                       |-- ID: output (linha 8)
+                |   |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 8)
+                |   |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |   |           |                       |               |-- additive-expression
+                |   |   |   |   |   |   |   |           |                       |               |   `-- term
+                |   |   |   |   |   |   |   |           |                       |               |       `-- factor
+                |   |   |   |   |   |   |   |           |                       |               |           `-- var
+                |   |   |   |   |   |   |   |           |                       |               |               `-- ID: a (linha 8)
+                |   |   |   |   |   |   |   |           |                       |               |-- relop
+                |   |   |   |   |   |   |   |           |                       |               |   `-- IGUAL: == (linha 8)
+                |   |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |   |           |                       |                               `-- ID: b (linha 8)
+                |   |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 8)
+                |   |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 8)
+                |   |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |   |           |                       |-- ID: output (linha 8)
+                |   |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 8)
+                |   |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |   |           |                       |               |-- additive-expression
+                |   |   |   |   |   |   |           |                       |               |   `-- term
+                |   |   |   |   |   |   |           |                       |               |       `-- factor
+                |   |   |   |   |   |   |           |                       |               |           `-- var
+                |   |   |   |   |   |   |           |                       |               |               `-- ID: a (linha 8)
+                |   |   |   |   |   |   |           |                       |               |-- relop
+                |   |   |   |   |   |   |           |                       |               |   `-- DIFERENTE: != (linha 8)
+                |   |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |   |           |                       |                           `-- var
+                |   |   |   |   |   |   |           |                       |                               `-- ID: b (linha 8)
+                |   |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 8)
+                |   |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 8)
+                |   |   |   |   |   |   `-- statement
+                |   |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |   |           |-- expression
+                |   |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |   |           |           `-- term
+                |   |   |   |   |   |           |               `-- factor
+                |   |   |   |   |   |           |                   `-- call
+                |   |   |   |   |   |           |                       |-- ID: output (linha 8)
+                |   |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 8)
+                |   |   |   |   |   |           |                       |-- args
+                |   |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |   |           |                       |               |-- additive-expression
+                |   |   |   |   |   |           |                       |               |   `-- term
+                |   |   |   |   |   |           |                       |               |       `-- factor
+                |   |   |   |   |   |           |                       |               |           `-- var
+                |   |   |   |   |   |           |                       |               |               `-- ID: a (linha 8)
+                |   |   |   |   |   |           |                       |               |-- relop
+                |   |   |   |   |   |           |                       |               |   `-- DIFERENTE: != (linha 8)
+                |   |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |   |           |                       |                           `-- NUM: 7 (linha 8)
+                |   |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 8)
+                |   |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 8)
+                |   |   |   |   |   `-- statement
+                |   |   |   |   |       `-- expression-stmt
+                |   |   |   |   |           |-- expression
+                |   |   |   |   |           |   `-- simple-expression
+                |   |   |   |   |           |       `-- additive-expression
+                |   |   |   |   |           |           `-- term
+                |   |   |   |   |           |               `-- factor
+                |   |   |   |   |           |                   `-- call
+                |   |   |   |   |           |                       |-- ID: output (linha 9)
+                |   |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 9)
+                |   |   |   |   |           |                       |-- args
+                |   |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |   |           |                       |       `-- expression
+                |   |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |   |           |                       |                   |-- additive-expression
+                |   |   |   |   |           |                       |                   |   `-- term
+                |   |   |   |   |           |                       |                   |       `-- factor
+                |   |   |   |   |           |                       |                   |           `-- NUM: 2 (linha 9)
+                |   |   |   |   |           |                       |                   |-- addop
+                |   |   |   |   |           |                       |                   |   `-- MAIS: + (linha 9)
+                |   |   |   |   |           |                       |                   `-- term
+                |   |   |   |   |           |                       |                       |-- term
+                |   |   |   |   |           |                       |                       |   `-- factor
+                |   |   |   |   |           |                       |                       |       `-- NUM: 3 (linha 9)
+                |   |   |   |   |           |                       |                       |-- mulop
+                |   |   |   |   |           |                       |                       |   `-- MULTIPLICACAO: * (linha 9)
+                |   |   |   |   |           |                       |                       `-- factor
+                |   |   |   |   |           |                       |                           `-- NUM: 4 (linha 9)
+                |   |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 9)
+                |   |   |   |   |           `-- PONTO_VIRGULA: ; (linha 9)
+                |   |   |   |   `-- statement
+                |   |   |   |       `-- expression-stmt
+                |   |   |   |           |-- expression
+                |   |   |   |           |   `-- simple-expression
+                |   |   |   |           |       `-- additive-expression
+                |   |   |   |           |           `-- term
+                |   |   |   |           |               `-- factor
+                |   |   |   |           |                   `-- call
+                |   |   |   |           |                       |-- ID: output (linha 9)
+                |   |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 9)
+                |   |   |   |           |                       |-- args
+                |   |   |   |           |                       |   `-- arg-list
+                |   |   |   |           |                       |       `-- expression
+                |   |   |   |           |                       |           `-- simple-expression
+                |   |   |   |           |                       |               `-- additive-expression
+                |   |   |   |           |                       |                   `-- term
+                |   |   |   |           |                       |                       |-- term
+                |   |   |   |           |                       |                       |   `-- factor
+                |   |   |   |           |                       |                       |       |-- ABRE_PARENTESE: ( (linha 9)
+                |   |   |   |           |                       |                       |       |-- expression
+                |   |   |   |           |                       |                       |       |   `-- simple-expression
+                |   |   |   |           |                       |                       |       |       `-- additive-expression
+                |   |   |   |           |                       |                       |       |           |-- additive-expression
+                |   |   |   |           |                       |                       |       |           |   `-- term
+                |   |   |   |           |                       |                       |       |           |       `-- factor
+                |   |   |   |           |                       |                       |       |           |           `-- NUM: 2 (linha 9)
+                |   |   |   |           |                       |                       |       |           |-- addop
+                |   |   |   |           |                       |                       |       |           |   `-- MAIS: + (linha 9)
+                |   |   |   |           |                       |                       |       |           `-- term
+                |   |   |   |           |                       |                       |       |               `-- factor
+                |   |   |   |           |                       |                       |       |                   `-- NUM: 3 (linha 9)
+                |   |   |   |           |                       |                       |       `-- FECHA_PARENTESE: ) (linha 9)
+                |   |   |   |           |                       |                       |-- mulop
+                |   |   |   |           |                       |                       |   `-- MULTIPLICACAO: * (linha 9)
+                |   |   |   |           |                       |                       `-- factor
+                |   |   |   |           |                       |                           `-- NUM: 4 (linha 9)
+                |   |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 9)
+                |   |   |   |           `-- PONTO_VIRGULA: ; (linha 9)
+                |   |   |   `-- statement
+                |   |   |       `-- expression-stmt
+                |   |   |           |-- expression
+                |   |   |           |   `-- simple-expression
+                |   |   |           |       `-- additive-expression
+                |   |   |           |           `-- term
+                |   |   |           |               `-- factor
+                |   |   |           |                   `-- call
+                |   |   |           |                       |-- ID: output (linha 9)
+                |   |   |           |                       |-- ABRE_PARENTESE: ( (linha 9)
+                |   |   |           |                       |-- args
+                |   |   |           |                       |   `-- arg-list
+                |   |   |           |                       |       `-- expression
+                |   |   |           |                       |           `-- simple-expression
+                |   |   |           |                       |               `-- additive-expression
+                |   |   |           |                       |                   |-- additive-expression
+                |   |   |           |                       |                   |   |-- additive-expression
+                |   |   |           |                       |                   |   |   `-- term
+                |   |   |           |                       |                   |   |       `-- factor
+                |   |   |           |                       |                   |   |           `-- NUM: 10 (linha 9)
+                |   |   |           |                       |                   |   |-- addop
+                |   |   |           |                       |                   |   |   `-- MENOS: - (linha 9)
+                |   |   |           |                       |                   |   `-- term
+                |   |   |           |                       |                   |       `-- factor
+                |   |   |           |                       |                   |           `-- NUM: 4 (linha 9)
+                |   |   |           |                       |                   |-- addop
+                |   |   |           |                       |                   |   `-- MENOS: - (linha 9)
+                |   |   |           |                       |                   `-- term
+                |   |   |           |                       |                       `-- factor
+                |   |   |           |                       |                           `-- NUM: 3 (linha 9)
+                |   |   |           |                       `-- FECHA_PARENTESE: ) (linha 9)
+                |   |   |           `-- PONTO_VIRGULA: ; (linha 9)
+                |   |   `-- statement
+                |   |       `-- expression-stmt
+                |   |           |-- expression
+                |   |           |   `-- simple-expression
+                |   |           |       `-- additive-expression
+                |   |           |           `-- term
+                |   |           |               `-- factor
+                |   |           |                   `-- call
+                |   |           |                       |-- ID: output (linha 9)
+                |   |           |                       |-- ABRE_PARENTESE: ( (linha 9)
+                |   |           |                       |-- args
+                |   |           |                       |   `-- arg-list
+                |   |           |                       |       `-- expression
+                |   |           |                       |           `-- simple-expression
+                |   |           |                       |               `-- additive-expression
+                |   |           |                       |                   `-- term
+                |   |           |                       |                       |-- term
+                |   |           |                       |                       |   |-- term
+                |   |           |                       |                       |   |   `-- factor
+                |   |           |                       |                       |   |       `-- NUM: 100 (linha 9)
+                |   |           |                       |                       |   |-- mulop
+                |   |           |                       |                       |   |   `-- DIVISAO: / (linha 9)
+                |   |           |                       |                       |   `-- factor
+                |   |           |                       |                       |       `-- NUM: 5 (linha 9)
+                |   |           |                       |                       |-- mulop
+                |   |           |                       |                       |   `-- DIVISAO: / (linha 9)
+                |   |           |                       |                       `-- factor
+                |   |           |                       |                           `-- NUM: 2 (linha 9)
+                |   |           |                       `-- FECHA_PARENTESE: ) (linha 9)
+                |   |           `-- PONTO_VIRGULA: ; (linha 9)
+                |   `-- statement
+                |       `-- expression-stmt
+                |           |-- expression
+                |           |   `-- simple-expression
+                |           |       `-- additive-expression
+                |           |           `-- term
+                |           |               `-- factor
+                |           |                   `-- call
+                |           |                       |-- ID: output (linha 10)
+                |           |                       |-- ABRE_PARENTESE: ( (linha 10)
+                |           |                       |-- args
+                |           |                       |   `-- arg-list
+                |           |                       |       `-- expression
+                |           |                       |           `-- simple-expression
+                |           |                       |               |-- additive-expression
+                |           |                       |               |   `-- term
+                |           |                       |               |       `-- factor
+                |           |                       |               |           |-- ABRE_PARENTESE: ( (linha 10)
+                |           |                       |               |           |-- expression
+                |           |                       |               |           |   `-- simple-expression
+                |           |                       |               |           |       |-- additive-expression
+                |           |                       |               |           |       |   `-- term
+                |           |                       |               |           |       |       `-- factor
+                |           |                       |               |           |       |           `-- NUM: 1 (linha 10)
+                |           |                       |               |           |       |-- relop
+                |           |                       |               |           |       |   `-- MENOR: < (linha 10)
+                |           |                       |               |           |       `-- additive-expression
+                |           |                       |               |           |           `-- term
+                |           |                       |               |           |               `-- factor
+                |           |                       |               |           |                   `-- NUM: 2 (linha 10)
+                |           |                       |               |           `-- FECHA_PARENTESE: ) (linha 10)
+                |           |                       |               |-- relop
+                |           |                       |               |   `-- IGUAL: == (linha 10)
+                |           |                       |               `-- additive-expression
+                |           |                       |                   `-- term
+                |           |                       |                       `-- factor
+                |           |                       |                           `-- NUM: 1 (linha 10)
+                |           |                       `-- FECHA_PARENTESE: ) (linha 10)
+                |           `-- PONTO_VIRGULA: ; (linha 10)
+                `-- FECHA_CHAVE: } (linha 11)
+
+Codigo MIPS gerado em: exemplos/saida/EX12_MIPS_operadores.txt

@@ -1,4 +1,5 @@
 Resultado: CODIGO VALIDO.
+(analises lexica, sintatica e semantica sem erros)
 
 === ARVORE SINTATICA ===
 program
@@ -190,3 +191,5 @@ program
                 |           |-- RETURN: return (linha 17)
                 |           `-- PONTO_VIRGULA: ; (linha 17)
                 `-- FECHA_CHAVE: } (linha 18)
+
+Codigo MIPS gerado em: exemplos/saida/EX1_MIPS_funcoes-vetores.txt

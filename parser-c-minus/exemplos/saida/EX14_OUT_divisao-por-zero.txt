@@ -1,0 +1,14 @@
+exemplos/entrada/EX14_IN_divisao-por-zero.cm:5:12: erro semantico: divisao por zero (o divisor e a constante 0)
+    5 |     a = 10 / 0;               /* divisor constante 0                   */
+      |            ^
+
+exemplos/entrada/EX14_IN_divisao-por-zero.cm:6:11: erro semantico: divisao por zero (o divisor e a constante 0)
+    6 |     b = a / (5 - 5);          /* 5 - 5 e dobrado para 0: tambem e erro */
+      |           ^
+
+exemplos/entrada/EX14_IN_divisao-por-zero.cm:7:9: erro semantico: numero '99999999999' nao cabe em um int de 32 bits (maximo 2147483647)
+    7 |     a = 99999999999;          /* nao cabe em int de 32 bits            */
+      |         ^
+
+Compilacao interrompida: 3 erro(s) (3 semantico(s)).
+Resultado: CODIGO INVALIDO.

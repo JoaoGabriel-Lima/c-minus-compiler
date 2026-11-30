@@ -1,0 +1,89 @@
+# Codigo MIPS gerado pelo compilador C-
+# Carregue este arquivo no MARS ou no SPIM e execute.
+
+    .data
+
+    .text
+    .globl main
+main:                       # ponto de entrada: chama main() de C-
+    jal f_main
+    li $v0, 10
+    syscall
+
+# funcao soma (2 parametro(s), 0 byte(s) de locais)
+f_soma:
+    addiu $sp, $sp, -8
+    sw $ra, 4($sp)
+    sw $fp, 0($sp)
+    move $fp, $sp
+    lw $t0, 12($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, 8($fp)
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    move $v0, $t0
+    j fim_soma
+fim_soma:
+    move $sp, $fp
+    lw $fp, 0($sp)
+    lw $ra, 4($sp)
+    addiu $sp, $sp, 8
+    jr $ra
+
+# funcao main (0 parametro(s), 16 byte(s) de locais)
+f_main:
+    addiu $sp, $sp, -8
+    sw $ra, 4($sp)
+    sw $fp, 0($sp)
+    move $fp, $sp
+    addiu $sp, $sp, -16
+    li $t0, 0
+    sw $t0, -16($fp)
+    # while
+L1:
+    lw $t0, -16($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 3
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    slt $t0, $t1, $t0
+    beq $t0, $zero, L2
+    lw $t0, -16($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    jal f_soma
+    addiu $sp, $sp, 8
+    move $t0, $v0
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, -16($fp)
+    sll $t0, $t0, 2
+    addiu $t1, $fp, -12
+    addu $t2, $t1, $t0
+    lw $t3, 0($sp)
+    addiu $sp, $sp, 4
+    sw $t3, 0($t2)
+    move $t0, $t3
+    lw $t0, -16($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sw $t0, -16($fp)
+    j L1
+L2:
+    j fim_main
+fim_main:
+    move $sp, $fp
+    lw $fp, 0($sp)
+    lw $ra, 4($sp)
+    addiu $sp, $sp, 8
+    jr $ra

@@ -1,0 +1,327 @@
+# Codigo MIPS gerado pelo compilador C-
+# Carregue este arquivo no MARS ou no SPIM e execute.
+
+    .data
+g_v: .space 24
+
+    .text
+    .globl main
+main:                       # ponto de entrada: chama main() de C-
+    jal f_main
+    li $v0, 10
+    syscall
+
+# funcao ordena (2 parametro(s), 12 byte(s) de locais)
+f_ordena:
+    addiu $sp, $sp, -8
+    sw $ra, 4($sp)
+    sw $fp, 0($sp)
+    move $fp, $sp
+    addiu $sp, $sp, -12
+    li $t0, 0
+    sw $t0, -4($fp)
+    # while
+L1:
+    lw $t0, -4($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, 8($fp)
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    slt $t0, $t1, $t0
+    beq $t0, $zero, L2
+    li $t0, 0
+    sw $t0, -8($fp)
+    # while
+L3:
+    lw $t0, -8($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, 8($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    subu $t0, $t1, $t0
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, -4($fp)
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    subu $t0, $t1, $t0
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    slt $t0, $t1, $t0
+    beq $t0, $zero, L4
+    # if
+    lw $t0, -8($fp)
+    sll $t0, $t0, 2
+    lw $t1, 12($fp)
+    addu $t2, $t1, $t0
+    lw $t0, 0($t2)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, -8($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sll $t0, $t0, 2
+    lw $t1, 12($fp)
+    addu $t2, $t1, $t0
+    lw $t0, 0($t2)
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    slt $t0, $t0, $t1
+    beq $t0, $zero, L5
+    lw $t0, -8($fp)
+    sll $t0, $t0, 2
+    lw $t1, 12($fp)
+    addu $t2, $t1, $t0
+    lw $t0, 0($t2)
+    sw $t0, -12($fp)
+    lw $t0, -8($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sll $t0, $t0, 2
+    lw $t1, 12($fp)
+    addu $t2, $t1, $t0
+    lw $t0, 0($t2)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, -8($fp)
+    sll $t0, $t0, 2
+    lw $t1, 12($fp)
+    addu $t2, $t1, $t0
+    lw $t3, 0($sp)
+    addiu $sp, $sp, 4
+    sw $t3, 0($t2)
+    move $t0, $t3
+    lw $t0, -12($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, -8($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sll $t0, $t0, 2
+    lw $t1, 12($fp)
+    addu $t2, $t1, $t0
+    lw $t3, 0($sp)
+    addiu $sp, $sp, 4
+    sw $t3, 0($t2)
+    move $t0, $t3
+L5:
+    lw $t0, -8($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sw $t0, -8($fp)
+    j L3
+L4:
+    lw $t0, -4($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sw $t0, -4($fp)
+    j L1
+L2:
+fim_ordena:
+    move $sp, $fp
+    lw $fp, 0($sp)
+    lw $ra, 4($sp)
+    addiu $sp, $sp, 8
+    jr $ra
+
+# funcao main (0 parametro(s), 20 byte(s) de locais)
+f_main:
+    addiu $sp, $sp, -8
+    sw $ra, 4($sp)
+    sw $fp, 0($sp)
+    move $fp, $sp
+    addiu $sp, $sp, -20
+    li $t0, 0
+    sw $t0, -4($fp)
+    # while
+L7:
+    lw $t0, -4($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 6
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    slt $t0, $t1, $t0
+    beq $t0, $zero, L8
+    li $v0, 5
+    syscall
+    move $t0, $v0
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    lw $t0, -4($fp)
+    sll $t0, $t0, 2
+    la $t1, g_v
+    addu $t2, $t1, $t0
+    lw $t3, 0($sp)
+    addiu $sp, $sp, 4
+    sw $t3, 0($t2)
+    move $t0, $t3
+    lw $t0, -4($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sw $t0, -4($fp)
+    j L7
+L8:
+    la $t0, g_v
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 6
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    jal f_ordena
+    addiu $sp, $sp, 8
+    move $t0, $v0
+    li $t0, 0
+    sw $t0, -4($fp)
+    # while
+L9:
+    lw $t0, -4($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 6
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    slt $t0, $t1, $t0
+    beq $t0, $zero, L10
+    lw $t0, -4($fp)
+    sll $t0, $t0, 2
+    la $t1, g_v
+    addu $t2, $t1, $t0
+    lw $t0, 0($t2)
+    move $a0, $t0
+    li $v0, 1
+    syscall
+    li $a0, 10
+    li $v0, 11
+    syscall
+    lw $t0, -4($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sw $t0, -4($fp)
+    j L9
+L10:
+    li $t0, 9
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 0
+    sll $t0, $t0, 2
+    addiu $t1, $fp, -20
+    addu $t2, $t1, $t0
+    lw $t3, 0($sp)
+    addiu $sp, $sp, 4
+    sw $t3, 0($t2)
+    move $t0, $t3
+    li $t0, 3
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    sll $t0, $t0, 2
+    addiu $t1, $fp, -20
+    addu $t2, $t1, $t0
+    lw $t3, 0($sp)
+    addiu $sp, $sp, 4
+    sw $t3, 0($t2)
+    move $t0, $t3
+    li $t0, 7
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 2
+    sll $t0, $t0, 2
+    addiu $t1, $fp, -20
+    addu $t2, $t1, $t0
+    lw $t3, 0($sp)
+    addiu $sp, $sp, 4
+    sw $t3, 0($t2)
+    move $t0, $t3
+    li $t0, 1
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 3
+    sll $t0, $t0, 2
+    addiu $t1, $fp, -20
+    addu $t2, $t1, $t0
+    lw $t3, 0($sp)
+    addiu $sp, $sp, 4
+    sw $t3, 0($t2)
+    move $t0, $t3
+    addiu $t0, $fp, -20
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 4
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    jal f_ordena
+    addiu $sp, $sp, 8
+    move $t0, $v0
+    li $t0, 0
+    sw $t0, -4($fp)
+    # while
+L11:
+    lw $t0, -4($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 4
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    slt $t0, $t1, $t0
+    beq $t0, $zero, L12
+    lw $t0, -4($fp)
+    sll $t0, $t0, 2
+    addiu $t1, $fp, -20
+    addu $t2, $t1, $t0
+    lw $t0, 0($t2)
+    move $a0, $t0
+    li $v0, 1
+    syscall
+    li $a0, 10
+    li $v0, 11
+    syscall
+    lw $t0, -4($fp)
+    addiu $sp, $sp, -4
+    sw $t0, 0($sp)
+    li $t0, 1
+    lw $t1, 0($sp)
+    addiu $sp, $sp, 4
+    addu $t0, $t1, $t0
+    sw $t0, -4($fp)
+    j L11
+L12:
+fim_main:
+    move $sp, $fp
+    lw $fp, 0($sp)
+    lw $ra, 4($sp)
+    addiu $sp, $sp, 8
+    jr $ra

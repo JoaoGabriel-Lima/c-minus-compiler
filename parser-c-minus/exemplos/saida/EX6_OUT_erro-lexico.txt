@@ -1,0 +1,6 @@
+exemplos/entrada/EX6_IN_erro-lexico.cm:3:11: erro lexico: caractere invalido '@'
+    3 |     x = 5 @ 3;
+      |           ^
+
+Compilacao interrompida: 1 erro(s) (1 lexico(s)).
+Resultado: CODIGO INVALIDO.

@@ -1,0 +1,34 @@
+exemplos/entrada/EX8_IN_erros-declaracao-chamadas.cm:1:5: erro semantico: vetor 'z' deve ter tamanho maior que zero
+    1 | int z[0];
+      |     ^
+
+exemplos/entrada/EX8_IN_erros-declaracao-chamadas.cm:3:12: erro semantico: parametro 'x' nao pode ser do tipo void
+    3 | int g(void x) { return 1; }
+      |            ^
+
+exemplos/entrada/EX8_IN_erros-declaracao-chamadas.cm:8:9: erro semantico: funcao 'depois' nao foi declarada
+    8 |     a = depois(1);
+      |         ^
+
+exemplos/entrada/EX8_IN_erros-declaracao-chamadas.cm:9:9: erro semantico: 'main' e uma funcao e nao pode ser usada como variavel
+    9 |     a = main;
+      |         ^
+
+exemplos/entrada/EX8_IN_erros-declaracao-chamadas.cm:10:11: erro semantico: funcao 'nadab' nao foi declarada
+   10 |     a = v[nadab()];
+      |           ^
+
+exemplos/entrada/EX8_IN_erros-declaracao-chamadas.cm:11:5: erro semantico: funcao 'output' espera 1 argumento(s), mas recebeu 2
+   11 |     output(a, a);
+      |     ^
+
+exemplos/entrada/EX8_IN_erros-declaracao-chamadas.cm:12:12: erro semantico: argumento 1 da chamada a 'output': esperado int, encontrado int[]
+   12 |     output(v);
+      |            ^
+
+exemplos/entrada/EX8_IN_erros-declaracao-chamadas.cm:13:19: erro semantico: funcao 'input' espera 0 argumento(s), mas recebeu 1
+   13 |     a = (1 + 2) * input(3);
+      |                   ^
+
+Compilacao interrompida: 8 erro(s) (8 semantico(s)).
+Resultado: CODIGO INVALIDO.

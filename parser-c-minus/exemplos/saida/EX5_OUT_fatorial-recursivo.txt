@@ -1,0 +1,167 @@
+Resultado: CODIGO VALIDO.
+(analises lexica, sintatica e semantica sem erros)
+
+=== ARVORE SINTATICA ===
+program
+`-- declaration-list
+    |-- declaration-list
+    |   `-- declaration
+    |       `-- fun-declaration
+    |           |-- type-specifier
+    |           |   `-- INT: int (linha 2)
+    |           |-- ID: fatorial (linha 2)
+    |           |-- ABRE_PARENTESE: ( (linha 2)
+    |           |-- params
+    |           |   `-- param-list
+    |           |       `-- param
+    |           |           |-- type-specifier
+    |           |           |   `-- INT: int (linha 2)
+    |           |           `-- ID: n (linha 2)
+    |           |-- FECHA_PARENTESE: ) (linha 2)
+    |           `-- compound-stmt
+    |               |-- ABRE_CHAVE: { (linha 2)
+    |               |-- local-declarations
+    |               |   `-- eps
+    |               |-- statement-list
+    |               |   |-- statement-list
+    |               |   |   `-- eps
+    |               |   `-- statement
+    |               |       `-- selection-stmt
+    |               |           |-- IF: if (linha 3)
+    |               |           |-- ABRE_PARENTESE: ( (linha 3)
+    |               |           |-- expression
+    |               |           |   `-- simple-expression
+    |               |           |       |-- additive-expression
+    |               |           |       |   `-- term
+    |               |           |       |       `-- factor
+    |               |           |       |           `-- var
+    |               |           |       |               `-- ID: n (linha 3)
+    |               |           |       |-- relop
+    |               |           |       |   `-- MENOR_IGUAL: <= (linha 3)
+    |               |           |       `-- additive-expression
+    |               |           |           `-- term
+    |               |           |               `-- factor
+    |               |           |                   `-- NUM: 1 (linha 3)
+    |               |           |-- FECHA_PARENTESE: ) (linha 3)
+    |               |           |-- statement
+    |               |           |   `-- return-stmt
+    |               |           |       |-- RETURN: return (linha 4)
+    |               |           |       |-- expression
+    |               |           |       |   `-- simple-expression
+    |               |           |       |       `-- additive-expression
+    |               |           |       |           `-- term
+    |               |           |       |               `-- factor
+    |               |           |       |                   `-- NUM: 1 (linha 4)
+    |               |           |       `-- PONTO_VIRGULA: ; (linha 4)
+    |               |           |-- ELSE: else (linha 5)
+    |               |           `-- statement
+    |               |               `-- return-stmt
+    |               |                   |-- RETURN: return (linha 6)
+    |               |                   |-- expression
+    |               |                   |   `-- simple-expression
+    |               |                   |       `-- additive-expression
+    |               |                   |           `-- term
+    |               |                   |               |-- term
+    |               |                   |               |   `-- factor
+    |               |                   |               |       `-- var
+    |               |                   |               |           `-- ID: n (linha 6)
+    |               |                   |               |-- mulop
+    |               |                   |               |   `-- MULTIPLICACAO: * (linha 6)
+    |               |                   |               `-- factor
+    |               |                   |                   `-- call
+    |               |                   |                       |-- ID: fatorial (linha 6)
+    |               |                   |                       |-- ABRE_PARENTESE: ( (linha 6)
+    |               |                   |                       |-- args
+    |               |                   |                       |   `-- arg-list
+    |               |                   |                       |       `-- expression
+    |               |                   |                       |           `-- simple-expression
+    |               |                   |                       |               `-- additive-expression
+    |               |                   |                       |                   |-- additive-expression
+    |               |                   |                       |                   |   `-- term
+    |               |                   |                       |                   |       `-- factor
+    |               |                   |                       |                   |           `-- var
+    |               |                   |                       |                   |               `-- ID: n (linha 6)
+    |               |                   |                       |                   |-- addop
+    |               |                   |                       |                   |   `-- MENOS: - (linha 6)
+    |               |                   |                       |                   `-- term
+    |               |                   |                       |                       `-- factor
+    |               |                   |                       |                           `-- NUM: 1 (linha 6)
+    |               |                   |                       `-- FECHA_PARENTESE: ) (linha 6)
+    |               |                   `-- PONTO_VIRGULA: ; (linha 6)
+    |               `-- FECHA_CHAVE: } (linha 7)
+    `-- declaration
+        `-- fun-declaration
+            |-- type-specifier
+            |   `-- VOID: void (linha 9)
+            |-- ID: main (linha 9)
+            |-- ABRE_PARENTESE: ( (linha 9)
+            |-- params
+            |   `-- VOID: void (linha 9)
+            |-- FECHA_PARENTESE: ) (linha 9)
+            `-- compound-stmt
+                |-- ABRE_CHAVE: { (linha 9)
+                |-- local-declarations
+                |   |-- local-declarations
+                |   |   `-- eps
+                |   `-- var-declaration
+                |       |-- type-specifier
+                |       |   `-- INT: int (linha 10)
+                |       |-- ID: x (linha 10)
+                |       `-- PONTO_VIRGULA: ; (linha 10)
+                |-- statement-list
+                |   |-- statement-list
+                |   |   |-- statement-list
+                |   |   |   `-- eps
+                |   |   `-- statement
+                |   |       `-- expression-stmt
+                |   |           |-- expression
+                |   |           |   |-- var
+                |   |           |   |   `-- ID: x (linha 11)
+                |   |           |   |-- ATRIBUICAO: = (linha 11)
+                |   |           |   `-- expression
+                |   |           |       `-- simple-expression
+                |   |           |           `-- additive-expression
+                |   |           |               `-- term
+                |   |           |                   `-- factor
+                |   |           |                       `-- call
+                |   |           |                           |-- ID: input (linha 11)
+                |   |           |                           |-- ABRE_PARENTESE: ( (linha 11)
+                |   |           |                           |-- args
+                |   |           |                           |   `-- eps
+                |   |           |                           `-- FECHA_PARENTESE: ) (linha 11)
+                |   |           `-- PONTO_VIRGULA: ; (linha 11)
+                |   `-- statement
+                |       `-- expression-stmt
+                |           |-- expression
+                |           |   `-- simple-expression
+                |           |       `-- additive-expression
+                |           |           `-- term
+                |           |               `-- factor
+                |           |                   `-- call
+                |           |                       |-- ID: output (linha 12)
+                |           |                       |-- ABRE_PARENTESE: ( (linha 12)
+                |           |                       |-- args
+                |           |                       |   `-- arg-list
+                |           |                       |       `-- expression
+                |           |                       |           `-- simple-expression
+                |           |                       |               `-- additive-expression
+                |           |                       |                   `-- term
+                |           |                       |                       `-- factor
+                |           |                       |                           `-- call
+                |           |                       |                               |-- ID: fatorial (linha 12)
+                |           |                       |                               |-- ABRE_PARENTESE: ( (linha 12)
+                |           |                       |                               |-- args
+                |           |                       |                               |   `-- arg-list
+                |           |                       |                               |       `-- expression
+                |           |                       |                               |           `-- simple-expression
+                |           |                       |                               |               `-- additive-expression
+                |           |                       |                               |                   `-- term
+                |           |                       |                               |                       `-- factor
+                |           |                       |                               |                           `-- var
+                |           |                       |                               |                               `-- ID: x (linha 12)
+                |           |                       |                               `-- FECHA_PARENTESE: ) (linha 12)
+                |           |                       `-- FECHA_PARENTESE: ) (linha 12)
+                |           `-- PONTO_VIRGULA: ; (linha 12)
+                `-- FECHA_CHAVE: } (linha 13)
+
+Codigo MIPS gerado em: exemplos/saida/EX5_MIPS_fatorial-recursivo.txt

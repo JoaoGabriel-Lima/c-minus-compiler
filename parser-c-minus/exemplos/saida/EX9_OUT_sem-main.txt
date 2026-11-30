@@ -1,0 +1,4 @@
+exemplos/entrada/EX9_IN_sem-main.cm: erro semantico: a funcao 'main' nao foi definida
+
+Compilacao interrompida: 1 erro(s) (1 semantico(s)).
+Resultado: CODIGO INVALIDO.

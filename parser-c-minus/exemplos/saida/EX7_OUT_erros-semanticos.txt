@@ -1,0 +1,66 @@
+exemplos/entrada/EX7_IN_erros-semanticos.cm:2:5: erro semantico: 'a' ja foi declarado neste escopo (declaracao anterior na linha 1)
+    2 | int a;
+      |     ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:3:6: erro semantico: variavel 'v' nao pode ser declarada com tipo void
+    3 | void v;
+      |      ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:9:9: erro semantico: 'x' ja foi declarado neste escopo (declaracao anterior na linha 8)
+    9 |     int x;
+      |         ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:13:5: erro semantico: a funcao 'main' nao deve receber parametros
+   13 | int main(int p) {
+      |     ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:15:9: erro semantico: variavel 'z' nao foi declarada
+   15 |     k = z + 1;
+      |         ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:16:7: erro semantico: atribuicao incompativel: 'k' e int, mas a expressao e void
+   16 |     k = nada();
+      |       ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:17:9: erro semantico: funcao 'soma' espera 2 argumento(s), mas recebeu 1
+   17 |     k = soma(1);
+      |         ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:18:17: erro semantico: argumento 2 da chamada a 'soma': esperado int, encontrado int[]
+   18 |     k = soma(1, vet);
+      |                 ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:19:9: erro semantico: nao e possivel atribuir ao vetor 'vet' inteiro; use um indice
+   19 |     vet = 3;
+      |         ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:20:5: erro semantico: 'k' nao e um vetor e nao pode ser indexado
+   20 |     k[0] = 1;
+      |     ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:21:12: erro semantico: operador '+' exige operandos int, mas o operando esquerdo e void
+   21 |     nada() + 1;
+      |            ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:22:5: erro semantico: condicao do 'if' deve ser int, mas a expressao e void
+   22 |     if (nada()) k = 1;
+      |     ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:23:5: erro semantico: condicao do 'while' deve ser int, mas a expressao e int[]
+   23 |     while (vet) k = 2;
+      |     ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:24:5: erro semantico: funcao 'ghost' nao foi declarada
+   24 |     ghost(4);
+      |     ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:25:5: erro semantico: funcao int 'main' precisa retornar um valor
+   25 |     return;
+      |     ^
+
+exemplos/entrada/EX7_IN_erros-semanticos.cm:29:5: erro semantico: funcao void 'f' nao pode retornar um valor
+   29 |     return 5;
+      |     ^
+
+Compilacao interrompida: 16 erro(s) (16 semantico(s)).
+Resultado: CODIGO INVALIDO.
